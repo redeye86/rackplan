@@ -1,0 +1,469 @@
+{
+ "_format": "rackplan-1",
+ "cables": {
+  "k-1": {
+   "a": "po-1",
+   "b": "sw-1-1-1",
+   "color": "#f6b26b",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 1,
+   "type": ""
+  },
+  "k-11": {
+   "a": "po-6",
+   "b": "sw-1-1-11",
+   "color": "#8e7cc3",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 11,
+   "type": ""
+  },
+  "k-13": {
+   "a": "po-7",
+   "b": "sw-1-1-13",
+   "color": "#8e7cc3",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 13,
+   "type": ""
+  },
+  "k-14": {
+   "a": "pu-7",
+   "b": "sw-1-1-14",
+   "color": "#6fa8dc",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 14,
+   "type": ""
+  },
+  "k-16": {
+   "a": "pu-8",
+   "b": "sw-1-1-16",
+   "color": "#b7b7b7",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 16,
+   "type": ""
+  },
+  "k-17": {
+   "a": "po-9",
+   "b": "sw-1-1-17",
+   "color": "#b7b7b7",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 17,
+   "type": ""
+  },
+  "k-18": {
+   "a": "pu-9",
+   "b": "sw-1-1-18",
+   "color": "#ffd966",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 18,
+   "type": ""
+  },
+  "k-19": {
+   "a": "po-10",
+   "b": "sw-1-1-19",
+   "color": "#ffd966",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 19,
+   "type": ""
+  },
+  "k-2": {
+   "a": "pu-1",
+   "b": "sw-1-1-2",
+   "color": "#f6b26b",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 2,
+   "type": ""
+  },
+  "k-20": {
+   "a": "pu-10",
+   "b": "sw-1-1-20",
+   "color": "#ffd966",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 20,
+   "type": ""
+  },
+  "k-21": {
+   "a": "po-11",
+   "b": "sw-1-1-21",
+   "color": "#ffd966",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 21,
+   "type": ""
+  },
+  "k-22": {
+   "a": "pu-11",
+   "b": "sw-1-1-22",
+   "color": "#76a5af",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 22,
+   "type": ""
+  },
+  "k-23": {
+   "a": "po-12",
+   "b": "sw-1-1-23",
+   "color": "#76a5af",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 23,
+   "type": ""
+  },
+  "k-24": {
+   "a": "pu-12",
+   "b": "sw-1-1-24",
+   "color": "#76a5af",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 24,
+   "type": ""
+  },
+  "k-3": {
+   "a": "po-2",
+   "b": "sw-1-1-3",
+   "color": "#f6b26b",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 3,
+   "type": ""
+  },
+  "k-4": {
+   "a": "pu-2",
+   "b": "sw-1-1-4",
+   "color": "#f6b26b",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 4,
+   "type": ""
+  },
+  "k-5": {
+   "a": "po-3",
+   "b": "sw-1-1-5",
+   "color": "#e06666",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 5,
+   "type": ""
+  },
+  "k-6": {
+   "a": "pu-3",
+   "b": "sw-1-1-6",
+   "color": "#e06666",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 6,
+   "type": ""
+  },
+  "k-7": {
+   "a": "po-4",
+   "b": "sw-1-1-7",
+   "color": "#e06666",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 7,
+   "type": ""
+  },
+  "k-8": {
+   "a": "pu-4",
+   "b": "sw-1-1-8",
+   "color": "#e06666",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 8,
+   "type": ""
+  },
+  "k-9": {
+   "a": "po-5",
+   "b": "sw-1-1-9",
+   "color": "#93c47d",
+   "length": "0,25 m",
+   "note": "",
+   "nr": 9,
+   "type": ""
+  },
+  "x-nas": {
+   "a": "sw-1-2-1",
+   "b": "ext:NAS",
+   "color": "#1f2328",
+   "icon": "Nas",
+   "length": "2 m",
+   "note": "",
+   "nr": 49,
+   "type": "DAC"
+  },
+  "x-srv": {
+   "a": "sw-1-2-2",
+   "b": "ext:Server",
+   "color": "#1f2328",
+   "icon": "Server",
+   "length": "3 m",
+   "note": "",
+   "nr": 50,
+   "type": "OM3 LC-LC"
+  },
+  "x-wan": {
+   "a": "sw-1-1-24",
+   "b": "ext:Internet-Router",
+   "color": "#1f2328",
+   "icon": "Web",
+   "length": "1 m",
+   "note": "",
+   "nr": 24,
+   "type": "Cat6"
+  }
+ },
+ "ports": {
+  "po-1": {
+   "anr": "1L",
+   "device": "Arbeits-PC",
+   "room": "buero"
+  },
+  "po-10": {
+   "anr": "1R",
+   "device": "Wärmepumpe",
+   "room": "technik"
+  },
+  "po-11": {
+   "anr": "2R",
+   "device": "Stromzähler",
+   "room": "technik"
+  },
+  "po-12": {
+   "anr": "1R",
+   "device": "Kamera Garten",
+   "room": "garten"
+  },
+  "po-2": {
+   "anr": "2L",
+   "device": "Laptop-Dock",
+   "room": "buero"
+  },
+  "po-3": {
+   "anr": "1L",
+   "device": "Fernseher",
+   "room": "wohnen"
+  },
+  "po-4": {
+   "anr": "2L",
+   "device": "TV-Box",
+   "room": "wohnen"
+  },
+  "po-5": {
+   "anr": "1L",
+   "device": "Kaffeemaschine",
+   "room": "kueche"
+  },
+  "po-6": {
+   "anr": "1L",
+   "device": "PC",
+   "room": "kind1"
+  },
+  "po-7": {
+   "anr": "2L",
+   "device": "Access Point",
+   "room": "kind1"
+  },
+  "po-8": {
+   "anr": "1R",
+   "room": "schlaf"
+  },
+  "po-9": {
+   "anr": "1R",
+   "device": "Access Point",
+   "room": "flur"
+  },
+  "pu-1": {
+   "anr": "1R",
+   "device": "Drucker",
+   "room": "buero"
+  },
+  "pu-10": {
+   "anr": "2L",
+   "device": "Smart-Home-Zentrale",
+   "room": "technik"
+  },
+  "pu-11": {
+   "anr": "1L",
+   "device": "Kamera Einfahrt",
+   "room": "garten"
+  },
+  "pu-12": {
+   "anr": "2L",
+   "device": "Wallbox",
+   "room": "garten"
+  },
+  "pu-2": {
+   "anr": "2R",
+   "device": "VoIP-Telefon",
+   "room": "buero"
+  },
+  "pu-3": {
+   "anr": "1R",
+   "device": "Spielkonsole",
+   "room": "wohnen"
+  },
+  "pu-4": {
+   "anr": "2R",
+   "device": "Access Point",
+   "room": "wohnen"
+  },
+  "pu-5": {
+   "anr": "1R",
+   "room": "kueche"
+  },
+  "pu-6": {
+   "anr": "1R",
+   "room": "kind1"
+  },
+  "pu-7": {
+   "anr": "1L",
+   "device": "Fernseher",
+   "room": "schlaf"
+  },
+  "pu-8": {
+   "anr": "1L",
+   "device": "Video-Klingel",
+   "room": "flur"
+  },
+  "pu-9": {
+   "anr": "1L",
+   "device": "Wechselrichter",
+   "room": "technik"
+  },
+  "sw-1-1-1": {
+   "link": "1G"
+  },
+  "sw-1-1-11": {
+   "link": "1G"
+  },
+  "sw-1-1-13": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-14": {
+   "link": "1G"
+  },
+  "sw-1-1-16": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-17": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-18": {
+   "link": "1G"
+  },
+  "sw-1-1-19": {
+   "link": "1G"
+  },
+  "sw-1-1-2": {
+   "link": "1G"
+  },
+  "sw-1-1-20": {
+   "link": "1G"
+  },
+  "sw-1-1-21": {
+   "link": "1G"
+  },
+  "sw-1-1-22": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-23": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-24": {
+   "device": "Router",
+   "link": "1G"
+  },
+  "sw-1-1-3": {
+   "link": "1G"
+  },
+  "sw-1-1-4": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-5": {
+   "link": "1G"
+  },
+  "sw-1-1-6": {
+   "link": "1G"
+  },
+  "sw-1-1-7": {
+   "link": "1G"
+  },
+  "sw-1-1-8": {
+   "link": "1G",
+   "poe": true
+  },
+  "sw-1-1-9": {
+   "link": "1G"
+  },
+  "sw-1-2-1": {
+   "device": "NAS",
+   "link": "10G",
+   "module": "DAC 10G"
+  },
+  "sw-1-2-2": {
+   "device": "Server",
+   "link": "10G",
+   "module": "SFP-10G-SR"
+  },
+  "sw-mgmt": {
+   "note": "Management-Port"
+  }
+ },
+ "rooms": {
+  "buero": {
+   "color": "#f6b26b",
+   "name": "Büro",
+   "order": 1
+  },
+  "flur": {
+   "color": "#b7b7b7",
+   "name": "Flur",
+   "order": 6
+  },
+  "garten": {
+   "color": "#76a5af",
+   "name": "Garten / Außen",
+   "order": 8
+  },
+  "kind1": {
+   "color": "#8e7cc3",
+   "name": "Kinderzimmer",
+   "order": 4
+  },
+  "kueche": {
+   "color": "#93c47d",
+   "name": "Küche",
+   "order": 3
+  },
+  "schlaf": {
+   "color": "#6fa8dc",
+   "name": "Schlafzimmer",
+   "order": 5
+  },
+  "technik": {
+   "color": "#ffd966",
+   "name": "Technikraum",
+   "order": 7
+  },
+  "wohnen": {
+   "color": "#e06666",
+   "name": "Wohnzimmer",
+   "order": 2
+  }
+ }
+}

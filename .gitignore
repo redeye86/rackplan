@@ -1,0 +1,6 @@
+# persönliche Daten bleiben lokal
+rackplan-data.json
+rackplan-data.json.*
+*.xlsx
+.rackplan-*.tmp
+__pycache__/
