@@ -4,3 +4,4 @@ rackplan-data.json.*
 *.xlsx
 .rackplan-*.tmp
 __pycache__/
+switches.local.json

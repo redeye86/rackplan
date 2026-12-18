@@ -1,6 +1,6 @@
 # Rackplan
 
-Patchplan für einen Brocade/Ruckus ICX7250-48P mit je einem 24-Port-Patchpanel oben und unten.
+Patchplan für einen Switch (vorgegeben: Brocade/Ruckus ICX7250-48P, andere Modelle über `switches.json`) mit je einem 24-Port-Patchpanel oben und unten.
 Eine kleine lokale Web-App: ein Python-Dienst (nur Standardbibliothek) liefert eine HTML-Seite aus und speichert in eine JSON-Datei.
 
 ![Übersicht mit Demo-Daten](docs/overview.png)
@@ -30,3 +30,30 @@ cp demo-data.json /tmp/demo.json && python3 rackplan.py --data /tmp/demo.json
 - Gedruckt wird auf 2× A4 quer mit Kleberand und Passmarken.
 
 ![Kabel-Popup](docs/popup.png)
+
+## Switch-Modelle
+
+Welcher Switch zwischen den Patchpanels sitzt, wählt man oben links im Kopf der Seite; die Wahl steht in der Datendatei.
+Die Modelle stehen in `switches.json`: die ICX7250-48P/-24P und generische Switches mit 5, 8, 8+2 SFP, 16, 24, 24+4 SFP+, 48 und 48+4 SFP+ Ports.
+Eigene Modelle kommen in `switches.local.json` (gleiches Format, wird nicht eingecheckt):
+
+```json
+{"models": {"mein-switch": {"name": "Mein Switch", "special": ["con"], "groups": [
+  {"label": "24 Ports", "count": 24, "rows": 2, "order": "zigzag", "block": 6},
+  {"label": "SFP+", "count": 4, "rows": 2, "start": 25, "kind": "SFP+"}]}}}
+```
+
+- `groups`: Portblöcke von links nach rechts (höchstens 4). `rows` ist 1 oder 2. Bei `order` steht `zigzag` für oben ungerade und unten gerade, `rows` für oben die erste Hälfte. `block` ist eine Lücke nach so vielen Spalten, `start` die erste Portnummer, `prefix` steht vor der Nummer (z. B. `1/1/`).
+- `special`: Sonderports links, möglich sind `con`, `mgmt` und `usb`.
+- Kabel an Ports, die das gewählte Modell nicht hat, bleiben gespeichert. Ein gelber Hinweis nennt sie, beim alten Modell erscheinen sie wieder.
+
+## Beschriftungsstreifen
+
+Mit `Beschriftung` (Taste `B`) öffnet sich die Ansicht für die Streifen der Patchpanels.
+**PDF speichern** erzeugt direkt ein PDF (A4 hoch, Helvetica, exakte Millimeter); **Drucken** geht über den Browser.
+
+- Ein Feld ist **135,5 mm breit und 6,5 mm hoch** und gilt für **8 Ports** (am Gerät gemessen, in der Ansicht änderbar).
+- Ein Patchpanel mit 24 Ports hat 3 Felder: Ports 1–8, 9–16 und 17–24. Einzelne Streifen lassen sich abwählen, etwa zum Nachdrucken.
+- Inhalt per Häkchen: Port-Nr., A-Nr., Raum, Gerät; die Raumfarbe als Streifen, als Fläche oder gar nicht. Die Schrift wird bei Bedarf schmaler oder kleiner.
+- Für lange Raumnamen gibt es bei den Räumen das Feld „Kürzel“.
+- Schnittmarken an jedem Streifen. Der Prüfstrich unten auf der Seite muss 100 mm lang sein (Druck mit 100 %).

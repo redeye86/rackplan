@@ -49,6 +49,9 @@ kbd{font:600 10.5px/1 var(--f-mono);border:1px solid currentColor;border-radius:
 .status.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
 .mode{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:13px}
 .mode b{font-weight:600}
+.mode[hidden]{display:none}
+.warnbar{background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-color:var(--warn);display:block}
+header.bar .sub select{font:13px var(--f-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:3px 4px;max-width:100%}
 .rack{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .rack .scroll{overflow-x:auto;padding:6px 4px}
 #rack{display:block;width:100%;min-width:1100px;height:auto;user-select:none}
@@ -107,7 +110,7 @@ table.cab td.ep{min-width:180px}
 .cl li{display:flex;gap:8px;align-items:center;font-size:13px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .rooms{display:flex;flex-direction:column;gap:6px}
-.rooms .r{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center}
+.rooms .r{display:grid;grid-template-columns:34px minmax(0,1fr) 72px auto;gap:6px;align-items:center}
 .rooms input[type=color]{height:30px;padding:1px;width:34px}
 .hint{color:var(--muted);font-size:12.5px;margin:0}
 .ro-note{font-size:12.5px;color:var(--warn)}
@@ -153,7 +156,7 @@ dl.keys dd{margin:0}
 .rk .dim{opacity:.18}
 
 /* --- Druckansicht --- */
-#printview{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 12px) 24px}
+#printview,#labelview{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(env(safe-area-inset-top,0px) + 12px) 24px}
 .pvbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
 .pvbar label{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 .pvbar input[type=number]{width:64px}
@@ -161,17 +164,26 @@ dl.keys dd{margin:0}
 .pvnote{margin:0 0 12px;color:var(--muted);font-size:13px;max-width:900px}
 #sheets{display:flex;gap:8mm;width:max-content}
 #sheets .page{box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.pvbar .lbgrp{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}
+.pvbar .lbgrp > b{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.pvbar input.mm{width:72px}
+.pvbar select{font:13px var(--f-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+#lbFields button{padding:5px 9px;font-size:12px}
+#lbpages{display:flex;flex-wrap:wrap;gap:8mm;align-items:flex-start}
+.lpage{display:block;width:min(210mm,100%);height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:no-preference){button{transition:border-color .12s,background .12s}}
 @media print{
   body{background:#fff}
   .wrap,dialog,.pvbar,.pvnote{display:none!important}
-  #printview{position:static;padding:0;overflow:visible;background:#fff}
+  #printview,#labelview{position:static;padding:0;overflow:visible;background:#fff}
+  #lbpages{display:block}
+  .lpage{width:210mm;height:297mm;box-shadow:none;break-after:page;page-break-after:always}
   #sheets{display:block;zoom:1!important;gap:0}
   #sheets .page{box-shadow:none}
 }
 </style>
+<style id="pagecss">@page{size:A4 landscape;margin:0}</style>
 <style id="printcss">
-@page{size:A4 landscape;margin:0}
 .page{width:297mm;height:210mm;box-sizing:border-box;background:#fff;color:#141b22;overflow:hidden;break-after:page;page-break-after:always;position:relative;
   --face-pp:#dfe3e8;--face-pp-edge:#9aa4ae;--port:#ffffff;--port-ink:#141b22;--face-sw:#2a3037;--sw-port:#4a535d;--sw-port-ink:#ffffff;--halo:rgba(0,0,0,.45);--accent:#0b7480;--warn:#c27400;--muted:#4f5a65;--ink:#141b22;--line:#c3cad2;--xrow:#eef1f4;
   --f-body:"IBM Plex Sans",system-ui,sans-serif;--f-cond:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;--f-mono:"IBM Plex Mono",monospace;
@@ -198,7 +210,7 @@ dl.keys dd{margin:0}
   <header class="bar">
     <div class="titlebox">
       <h1>Rack-Patchplan</h1>
-      <span class="sub">ICX7250-48P mit Patchpanel oben und unten</span>
+      <span class="sub"><label>Switch <select id="swSel" aria-label="Switch-Modell"></select></label> zwischen Patchpanel oben und unten</span>
     </div>
     <div class="actions">
       <span class="status" id="status">Lädt …</span>
@@ -206,12 +218,14 @@ dl.keys dd{margin:0}
       <button id="btnColor" title="Linien in Kabelfarbe oder Raumfarbe zeigen">Linien: Kabelfarbe <kbd>F</kbd></button>
       <button id="btnNr" class="on" aria-pressed="true">Nummern <kbd>Z</kbd></button>
       <button id="btnPrint">Druckansicht <kbd>D</kbd></button>
+      <button id="btnLabels" title="Beschriftungsstreifen für die Patchpanels">Beschriftung <kbd>B</kbd></button>
       <button id="btnKeys" class="ghost" title="Tastenkürzel">Tasten <kbd>?</kbd></button>
       <button id="btnQuit" class="ghost" title="Lokalen Dienst beenden">Beenden</button>
     </div>
   </header>
 
   <div class="mode" id="modebar" hidden></div>
+  <div class="mode warnbar" id="warnbar" hidden></div>
 
   <section class="rack">
     <div class="scroll"><svg id="rack" class="rk" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rack-Ansicht mit externen Geräten, Patchpanels und Switch"></svg></div>
@@ -263,6 +277,27 @@ dl.keys dd{margin:0}
   <div id="sheetsbox"><div id="sheets"></div></div>
 </div>
 
+<div id="labelview" hidden>
+  <div class="pvbar">
+    <button id="lbPdf" class="primary">PDF speichern</button>
+    <button id="lbPrint">Drucken</button>
+    <span class="lbgrp"><b>Inhalt</b>
+      <label><input type="checkbox" data-lb="nr"> Port-Nr.</label>
+      <label><input type="checkbox" data-lb="anr"> A-Nr.</label>
+      <label><input type="checkbox" data-lb="room"> Raum</label>
+      <label><input type="checkbox" data-lb="dev"> Gerät</label>
+      <label>Raumfarbe <select data-lb="color"><option value="none">keine</option><option value="stripe">Streifen</option><option value="fill">Fläche</option></select></label></span>
+    <span class="lbgrp"><b>Feld</b>
+      <label><input class="mm" type="number" data-lb="w" min="20" max="180" step="0.1" aria-label="Feldbreite in mm"> ×</label>
+      <label><input class="mm" type="number" data-lb="h" min="3" max="30" step="0.1" aria-label="Feldhöhe in mm"> mm</label>
+      <label>für <input class="mm" type="number" data-lb="per" min="1" max="24" step="1" aria-label="Ports je Feld"> Ports</label></span>
+    <button id="lbClose" style="margin-left:auto">Schließen <kbd>Esc</kbd></button>
+  </div>
+  <div class="pvbar" id="lbFields"></div>
+  <p class="pvnote">Ein Streifen pro Beschriftungsfeld, ausschneiden an den Schnittmarken. Beim Drucken Skalierung 100 % bzw. „Tatsächliche Größe“ wählen; der Prüfstrich unten auf jeder Seite muss genau 100 mm lang sein. Kürzere Raumnamen für die Streifen trägst du bei den Räumen unter „Kürzel“ ein.</p>
+  <div id="lbpages"></div>
+</div>
+
 <dialog id="keys">
   <h2>Tastenkürzel</h2>
   <dl class="keys">
@@ -277,6 +312,7 @@ dl.keys dd{margin:0}
     <dt><kbd>F</kbd></dt><dd>Linien in Kabelfarbe oder Raumfarbe</dd>
     <dt><kbd>Z</kbd></dt><dd>Kabelnummern ein/aus</dd>
     <dt><kbd>D</kbd></dt><dd>Druckansicht</dd>
+    <dt><kbd>B</kbd></dt><dd>Beschriftungsstreifen (Druck und PDF)</dd>
     <dt><kbd>Esc</kbd></dt><dd>Abbrechen, Auswahl aufheben</dd>
   </dl>
   <form method="dialog"><button class="primary">Schließen</button></form>
@@ -299,11 +335,9 @@ const G = {COL:34, PW:28, PH:22, BG:8};
 const EXT_W = 176, CH_W = 44, LBL_W = 52, SPW = 84;
 const SWL = EXT_W + CH_W + LBL_W;                 // linke Kante Switch
 const X0 = SWL + SPW + 10;                        // Port 1
-const colX = k => X0 + (k-1)*G.COL + Math.floor((k-1)/6)*G.BG;
-const SX0 = colX(24) + G.COL + 34;
-const sfpX = c => SX0 + (c-1)*G.COL;
-const SWR = sfpX(4) + G.PW + 10;
-const W = SWR + 8;
+const PANEL_N = 24;                               // Ports je Patchpanel
+const colX = k => X0 + (k-1)*G.COL + Math.floor((k-1)/6)*G.BG;   // Patchpanel-Spalte
+let GEO = [], SWR = 0, W = 0;                     // Switch-Gruppen, rechte Kante Switch, Breite (applyModel)
 const Y = {roomT:6, roomH:16, devB:76, icoT:79, anr:99, ppoF:104, ppoP:109, swF:204, swH:80, swT:218, swB:252, ppuF:348, ppuP:353, anrB:389, icoB:393, devT:409, roomB:462, H:484};
 const SP = {con:{x:SWL+10, y:Y.swT+5, w:20, h:11, lbl:"CONSOLE"}, mgmt:{x:SWL+40, y:Y.swT, w:28, h:22, lbl:"MGMT"}, usb:{x:SWL+42, y:Y.swB+5, w:24, h:12, lbl:"USB"}};
 
@@ -312,7 +346,7 @@ const TYPES = ["Cat5e","Cat6","Cat6a","Cat7","Cat8","DAC","LWL OM3","LWL OS2","K
 const DEFAULT_LEN = "0,25 m";
 
 /* ---------- Zustand ---------- */
-const S = {rooms:{}, ports:{}, cables:{}, sel:null, selCable:null, drawFrom:null, drawing:false, showNr:true, colorMode:"cable", hover:null,
+const S = {rooms:{}, ports:{}, cables:{}, settings:{}, sel:null, selCable:null, drawFrom:null, drawing:false, showNr:true, colorMode:"cable", hover:null,
   pr:{ov:20, hf:false, table:true}};
 let db = null, dl = null, readOnly = false, offline = false;
 const loaded = new Set();
@@ -351,14 +385,28 @@ function fit(text, maxW, sizes1, sizes2, weight, fam){
 /* <tspan>-Zeilen um die Mitte (für Text mit x=0 in einem transformierten Rahmen) */
 const tspans = (f, lh) => f.lines.map((l, i) => `<tspan x="0" dy="${i === 0 ? (-(f.lines.length-1)/2*lh).toFixed(2) : lh}">${esc(l)}</tspan>`).join("");
 
+/* ---------- Switch-Modell (aus switches.json, Auswahl in settings/rack) ---------- */
+const FALLBACK_MODEL = {name:"Brocade ICX7250-48P", special:["con","mgmt","usb"], groups:[
+  {label:"ICX7250-48P · 1/1/x", prefix:"1/1/", count:48, rows:2, order:"zigzag", block:6},
+  {label:"SFP+ 10G · 1/2/x", prefix:"1/2/", count:8, rows:2, order:"zigzag", block:8, kind:"SFP+"}]};
+const DEFAULT_MODEL = "icx7250-48p";
+let MODELS = {[DEFAULT_MODEL]: FALLBACK_MODEL}, MODEL_ERR = [], MODEL_ID = DEFAULT_MODEL, M = FALLBACK_MODEL;
+const int = (v, d, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+/* Modell aus der Datei prüfen und auf sinnvolle Werte begrenzen */
+function cleanModel(m){
+  if (!m || !Array.isArray(m.groups) || !m.groups.length) return null;
+  const groups = m.groups.slice(0, 4).filter(g => g && typeof g === "object").map(g => {
+    const count = int(g.count, 0, 0, 96), rows = +g.rows === 1 ? 1 : 2;
+    return {count, rows, order: g.order === "rows" ? "rows" : "zigzag", block: int(g.block, 0, 0, 96), start: int(g.start, 1, 0, 999),
+      prefix: String(g.prefix ?? ""), label: String(g.label ?? ""), kind: String(g.kind ?? "")};
+  }).filter(g => g.count > 0);
+  if (!groups.length) return null;
+  const special = (Array.isArray(m.special) ? m.special : []).filter(k => ["con","mgmt","usb"].includes(k));
+  return {name: String(m.name || "Switch"), special, groups};
+}
+
 /* ---------- Ports ---------- */
-const SPECIAL = ["sw-con","sw-mgmt","sw-usb"];
-const ALL_PORTS = [...SPECIAL];
-for (let p=1;p<=48;p++) ALL_PORTS.push("sw-1-1-"+p);
-for (let j=1;j<=8;j++) ALL_PORTS.push("sw-1-2-"+j);
-for (let k=1;k<=24;k++) ALL_PORTS.push("po-"+k);
-for (let k=1;k<=24;k++) ALL_PORTS.push("pu-"+k);
-const PORTSET = new Set(ALL_PORTS);
+let SPECIAL = [], ALL_PORTS = [], PORTSET = new Set(), NAV = [], OPTS = "";
 const isPort = id => PORTSET.has(id);
 const isSw = id => id.startsWith("sw-");
 const isPanel = id => id.startsWith("po-") || id.startsWith("pu-");
@@ -367,10 +415,52 @@ function pos(id){
   if (id.startsWith("po-")) { const x=colX(+id.slice(3)), y=Y.ppoP; return {x,y,w:G.PW,h:G.PH,ax:x+G.PW/2, ay:y+G.PH, dir:1}; }
   if (id.startsWith("pu-")) { const x=colX(+id.slice(3)), y=Y.ppuP; return {x,y,w:G.PW,h:G.PH,ax:x+G.PW/2, ay:y, dir:-1}; }
   if (SPECIAL.includes(id)){ const s = SP[id.slice(3)]; const top = id !== "sw-usb"; return {x:s.x,y:s.y,w:s.w,h:s.h,ax:s.x+s.w/2, ay: top ? s.y : s.y+s.h, dir: top ? -1 : 1}; }
-  const [, , mod, n] = id.split("-").map(Number);
-  const c = Math.ceil(n/2), top = n % 2 === 1;
-  const x = mod === 1 ? colX(c) : sfpX(c), y = top ? Y.swT : Y.swB;
+  const sp = swPort(id);
+  if (!sp) return {x:0, y:Y.swT, w:G.PW, h:G.PH, ax:0, ay:Y.swT, dir:-1};
+  const {g, n} = sp;
+  if (g.rows === 1){   // eine Reihe: mittig; Kabel gehen nach oben oder unten, je nach Ziel (siehe bez)
+    const x = g.gx(n), y = Y.swF + (Y.swH - G.PH)/2 + 4;
+    return {x, y, w:G.PW, h:G.PH, ax:x+G.PW/2, ay:y, dir:-1, mid:true};
+  }
+  const half = Math.ceil(g.count/2);
+  const top = g.order === "rows" ? n <= half : n % 2 === 1;
+  const c = g.order === "rows" ? (top ? n : n - half) : Math.ceil(n/2);
+  const x = g.gx(c), y = top ? Y.swT : Y.swB;
   return {x, y, w:G.PW, h:G.PH, ax:x+G.PW/2, ay: top ? y : y+G.PH, dir: top ? -1 : 1};
+}
+/* sw-1-<Gruppe>-<n> → Gruppe und laufende Nummer in der Gruppe */
+function swPort(id){
+  const m = /^sw-1-(\d+)-(\d+)$/.exec(id || ""); if (!m) return null;
+  const g = GEO[+m[1]-1], n = +m[2];
+  return g && n >= 1 && n <= g.count ? {g, n, num: g.start + n - 1} : null;
+}
+/* Modell anwenden: Ports, Geometrie, Auswahllisten, Tastatur-Reihen */
+function applyModel(){
+  M = cleanModel(MODELS[MODEL_ID]) || cleanModel(MODELS[DEFAULT_MODEL]) || FALLBACK_MODEL;
+  SPECIAL = ["con","mgmt","usb"].filter(k => M.special.includes(k)).map(k => "sw-" + k);
+  GEO = []; let x = X0, off = 0;
+  M.groups.forEach((g, i) => {
+    const cols = g.rows === 1 ? g.count : Math.ceil(g.count/2), block = g.block || cols, x0 = x;
+    const gx = c => x0 + (c-1)*G.COL + Math.floor((c-1)/block)*G.BG;
+    GEO.push({...g, mod: i+1, cols, x0, gx, off});
+    off += g.count; x = gx(cols) + G.COL + 34;
+  });
+  const last = GEO[GEO.length-1];
+  SWR = last.gx(last.cols) + G.PW + 10;
+  W = Math.max(SWR, colX(PANEL_N) + G.PW + 8) + 8;
+  ALL_PORTS = [...SPECIAL];
+  for (const g of GEO) for (let n=1;n<=g.count;n++) ALL_PORTS.push(`sw-1-${g.mod}-${n}`);
+  for (let k=1;k<=PANEL_N;k++) ALL_PORTS.push("po-"+k);
+  for (let k=1;k<=PANEL_N;k++) ALL_PORTS.push("pu-"+k);
+  PORTSET = new Set(ALL_PORTS);
+  const og = (label, ids) => ids.length ? `<optgroup label="${esc(label)}">` + ids.map(id => `<option value="${id}">${esc(portName(id))}</option>`).join("") + `</optgroup>` : "";
+  OPTS = `<option value="">–</option><option value="__ext">Extern …</option>` +
+    GEO.map(g => og("Switch " + (g.label || g.prefix || "Ports"), ALL_PORTS.filter(i => i.startsWith(`sw-1-${g.mod}-`)))).join("") + og("Switch Sonderports", SPECIAL) +
+    og("Patchpanel oben", ALL_PORTS.filter(i => i.startsWith("po-"))) + og("Patchpanel unten", ALL_PORTS.filter(i => i.startsWith("pu-")));
+  const swIds = ALL_PORTS.filter(isSw);
+  NAV = [ALL_PORTS.filter(i => i.startsWith("po-")), swIds.filter(i => pos(i).dir < 0), swIds.filter(i => pos(i).dir > 0), ALL_PORTS.filter(i => i.startsWith("pu-"))]
+    .filter(r => r.length).map(r => r.sort((a,b) => pos(a).ax - pos(b).ax));
+  svg.setAttribute("viewBox", `0 0 ${W} ${Y.H}`);
 }
 function portName(id, long){
   if (!id) return "–";
@@ -380,10 +470,13 @@ function portName(id, long){
   if (id === "sw-con") return (long ? "Switch " : "") + "Console (seriell)";
   if (id === "sw-mgmt") return (long ? "Switch " : "") + "Management";
   if (id === "sw-usb") return (long ? "Switch " : "") + "USB";
-  const [, , mod, n] = id.split("-");
-  return (long ? "Switch " : "") + "1/" + mod + "/" + n + (mod === "2" ? " (SFP+)" : "");
+  const sp = swPort(id);
+  if (!sp) return (long ? "Switch " : "") + id.slice(3).replace(/-/g, "/") + " (nicht im Modell)";
+  return (long || !sp.g.prefix ? "Switch " : "") + sp.g.prefix + sp.num + (sp.g.kind ? ` (${sp.g.kind})` : "");
 }
-const shortName = id => !id ? "–" : id.startsWith("ext:") ? (id.slice(4) || "Extern") : id.startsWith("po-") ? "PO " + id.slice(3) : id.startsWith("pu-") ? "PU " + id.slice(3) : id === "sw-con" ? "Console" : id === "sw-mgmt" ? "MGMT" : id === "sw-usb" ? "USB" : id.slice(3).replace(/-/g, "/");
+const shortName = id => { if (!id) return "–"; if (id.startsWith("ext:")) return id.slice(4) || "Extern"; if (id.startsWith("po-")) return "PO " + id.slice(3); if (id.startsWith("pu-")) return "PU " + id.slice(3);
+  if (id === "sw-con") return "Console"; if (id === "sw-mgmt") return "MGMT"; if (id === "sw-usb") return "USB";
+  const sp = swPort(id); return sp ? (sp.g.prefix || "SW ") + sp.num : id.slice(3).replace(/-/g, "/"); };
 const roomName = id => { const p = S.ports[id]; return p && p.room && S.rooms[p.room] ? S.rooms[p.room].name : ""; };
 function portInfo(id){ const p = S.ports[id] || {}; return [roomName(id), p.anr, p.device].filter(Boolean).join(" · "); }
 const epLabel = id => { const i = id && !id.startsWith("ext:") ? portInfo(id) : ""; return portName(id) + (i ? " · " + i : ""); };
@@ -392,17 +485,19 @@ const epLabel = id => { const i = id && !id.startsWith("ext:") ? portInfo(id) : 
 const cableList = () => Object.entries(S.cables).map(([id,c]) => ({id, ...c})).sort((a,b) => (a.nr??9999)-(b.nr??9999) || a.id.localeCompare(b.id));
 const cablesAt = pid => cableList().filter(c => c.a === pid || c.b === pid);
 const nextNr = () => cableList().reduce((m,c) => Math.max(m, +c.nr||0), 0) + 1;
-/* Kabelnummer = Switch-Port (1/1/n → n, SFP+ 1/2/j → 48+j), sonst die nächste freie */
+/* Kabelnummer = laufende Switch-Portnummer über alle Gruppen (ICX: 1/1/n → n, SFP+ 1/2/j → 48+j), sonst die nächste freie */
 function nrFor(a, b){
-  for (const e of [a, b]){ const m = /^sw-1-(\d)-(\d+)$/.exec(e||""); if (m){ const n = m[1] === "1" ? +m[2] : 48 + +m[2]; if (!cableList().some(c => +c.nr === n)) return n; } }
+  for (const e of [a, b]){ const sp = swPort(e); if (sp){ const n = sp.g.off + sp.n; if (!cableList().some(c => +c.nr === n)) return n; } }
   return nextNr();
 }
 function lineColor(c){
   if (S.colorMode === "room"){ for (const e of [c.a, c.b]) if (e && isPort(e)){ const p = S.ports[e]; if (p && p.room && S.rooms[p.room]) return validColor(S.rooms[p.room].color); } }
   return validColor(c.color);
 }
+const orient = (P, oy) => !P.mid ? P : oy > P.y + P.h/2 ? {...P, ay:P.y+P.h, dir:1} : {...P, ay:P.y, dir:-1};
 function bez(a, b){
-  const A = pos(a), B = pos(b);
+  let A = pos(a), B = pos(b);
+  A = orient(A, B.ay); B = orient(B, A.ay);
   const dy = Math.abs(A.ay-B.ay), dx = Math.abs(A.ax-B.ax);
   const k = Math.max(26, Math.min(120, dy*.45 + dx*.1));
   const p = [A.ax, A.ay, A.ax, A.ay+A.dir*k, B.ax, B.ay+B.dir*k, B.ax, B.ay];
@@ -441,17 +536,17 @@ function extLayout(){
 /* ---------- Rack-SVG ---------- */
 function rackInner(print){
   const o = [];
-  const roomsOf = pre => { const runs=[]; let cur=null; for (let k=1;k<=24;k++){ const r=(S.ports[pre+k]||{}).room; const rr = r && S.rooms[r] ? r : null; if (cur && cur.r===rr) cur.e=k; else { if (cur && cur.r) runs.push(cur); cur={r:rr,s:k,e:k}; } } if (cur && cur.r) runs.push(cur); return runs; };
+  const roomsOf = pre => { const runs=[]; let cur=null; for (let k=1;k<=PANEL_N;k++){ const r=(S.ports[pre+k]||{}).room; const rr = r && S.rooms[r] ? r : null; if (cur && cur.r===rr) cur.e=k; else { if (cur && cur.r) runs.push(cur); cur={r:rr,s:k,e:k}; } } if (cur && cur.r) runs.push(cur); return runs; };
   const LX = SWL - 8;
   const rowLbl = (y, t) => o.push(`<text class="rowlbl" x="${LX}" y="${y}">${t}</text>`);
-  const ppL = colX(1)-8, ppR = colX(24)+G.PW+8;
+  const ppL = colX(1)-8, ppR = colX(PANEL_N)+G.PW+8;
 
   rowLbl(Y.roomT+Y.roomH/2, "Raum"); rowLbl((Y.roomT+Y.roomH+Y.devB)/2, "Gerät"); rowLbl(Y.anr, "A-Nr."); rowLbl(Y.ppoF+16, "PP oben");
   for (const run of roomsOf("po-")) roomBand(o, run, Y.roomT);
   o.push(`<rect class="pp-face" x="${ppL}" y="${Y.ppoF}" width="${ppR-ppL}" height="32" rx="4"/>`);
   rowLbl(Y.swF+Y.swH/2, "Switch");
   o.push(`<rect class="sw-face" x="${SWL}" y="${Y.swF}" width="${SWR-SWL}" height="${Y.swH}" rx="5"/>`);
-  o.push(`<text class="face-lbl" x="${X0}" y="${Y.swF+9}">ICX7250-48P · 1/1/x</text><text class="face-lbl" x="${sfpX(1)}" y="${Y.swF+9}">SFP+ 10G · 1/2/x</text>`);
+  for (const g of GEO) if (g.label) o.push(`<text class="face-lbl" x="${g.x0}" y="${Y.swF+9}">${esc(g.label)}</text>`);
   rowLbl(Y.ppuF+16, "PP unten"); rowLbl(Y.anrB, "A-Nr."); rowLbl((Y.devT+Y.roomB)/2, "Gerät"); rowLbl(Y.roomB+Y.roomH/2, "Raum");
   o.push(`<rect class="pp-face" x="${ppL}" y="${Y.ppuF}" width="${ppR-ppL}" height="32" rx="4"/>`);
   for (const run of roomsOf("pu-")) roomBand(o, run, Y.roomB);
@@ -474,7 +569,7 @@ function rackInner(print){
       if (id === "sw-con") o.push(`<text class="splbl" x="${P.x+P.w/2}" y="${P.y+P.h+7}">IOIO</text>`);
       else o.push(`<text class="splbl" x="${P.x+P.w/2}" y="${P.y+P.h+7}">${s.lbl}</text>`);
     } else if (sw){
-      o.push(`<rect class="swport" x="${P.x}" y="${P.y}" width="${G.PW}" height="${G.PH}" rx="2.5"/><text class="pnum swnum" x="${P.x+G.PW/2}" y="${P.y+G.PH/2+1}">${id.split("-").pop()}</text>`);
+      o.push(`<rect class="swport" x="${P.x}" y="${P.y}" width="${G.PW}" height="${G.PH}" rx="2.5"/><text class="pnum swnum" x="${P.x+G.PW/2}" y="${P.y+G.PH/2+1}">${swPort(id).num}</text>`);
     } else {
       const rc = p.room && S.rooms[p.room] ? validColor(S.rooms[p.room].color) : null;
       o.push(`<rect class="port" x="${P.x}" y="${P.y}" width="${G.PW}" height="${G.PH}" rx="2.5"/>`);
@@ -545,18 +640,11 @@ function badge(x, y, nr, color){
 /* ---------- Rendering ---------- */
 const $ = s => document.querySelector(s);
 const svg = $("#rack");
-svg.setAttribute("viewBox", `0 0 ${W} ${Y.H}`);
 function renderRack(){ svg.innerHTML = rackInner(false); }
 
 let pendingTable = false, pendingInsp = false;
 const hasFocusIn = el => el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
 
-const OPTS = (() => {
-  const g = (label, ids) => `<optgroup label="${label}">` + ids.map(id => `<option value="${id}">${esc(portName(id))}</option>`).join("") + `</optgroup>`;
-  return `<option value="">–</option><option value="__ext">Extern …</option>` +
-    g("Switch 1/1", ALL_PORTS.filter(i => i.startsWith("sw-1-1"))) + g("Switch SFP+ 1/2", ALL_PORTS.filter(i => i.startsWith("sw-1-2"))) + g("Switch Sonderports", SPECIAL) +
-    g("Patchpanel oben", ALL_PORTS.filter(i => i.startsWith("po-"))) + g("Patchpanel unten", ALL_PORTS.filter(i => i.startsWith("pu-")));
-})();
 
 function epHtml(c, f, dis){
   const v = c[f] || ""; const ext = v.startsWith("ext:");
@@ -676,11 +764,33 @@ function renderRooms(){
   const box = $("#rooms");
   if (hasFocusIn(box)) return;
   const l = roomList(); const dis = readOnly ? " disabled" : "";
-  box.innerHTML = l.length ? l.map(([id,r]) => `<div class="r" data-id="${esc(id)}"><input type="color" data-f="color" value="${validColor(r.color)}" aria-label="Farbe"${dis}><input data-f="name" value="${esc(r.name)}" aria-label="Raumname"${dis}><button class="ghost danger" data-act="rdel"${dis}>Löschen</button></div>`).join("") : `<p class="empty">Noch keine Räume. Räume färben die Ports im Patchpanel ein.</p>`;
+  box.innerHTML = l.length ? l.map(([id,r]) => `<div class="r" data-id="${esc(id)}"><input type="color" data-f="color" value="${validColor(r.color)}" aria-label="Farbe"${dis}><input data-f="name" value="${esc(r.name)}" aria-label="Raumname"${dis}><input data-f="short" value="${esc(r.short)}" placeholder="Kürzel" title="Kurzname für die Beschriftungsstreifen (leer = Raumname)" aria-label="Kürzel für Beschriftung"${dis}><button class="ghost danger" data-act="rdel"${dis}>Löschen</button></div>`).join("") : `<p class="empty">Noch keine Räume. Räume färben die Ports im Patchpanel ein.</p>`;
 }
 
 let raf = 0;
-function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { renderRack(); renderTable(); renderInsp(); renderRooms(); renderMode(); renderPop(); if (!$("#printview").hidden) renderPrint(); }); }
+function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { syncModel(); renderRack(); renderTable(); renderInsp(); renderRooms(); renderMode(); renderWarn(); renderPop(); if (!$("#printview").hidden) renderPrint(); if (!$("#labelview").hidden) renderLabels(); }); }
+/* Gewähltes Modell aus settings/rack übernehmen (auch wenn ein anderes Fenster es geändert hat) */
+function syncModel(){
+  const want = (S.settings.rack || {}).switch || DEFAULT_MODEL;
+  const sel = $("#swSel");
+  const opts = Object.entries(MODELS).map(([id, m]) => `<option value="${esc(id)}">${esc(m.name || id)}</option>`).join("") + (MODELS[want] ? "" : `<option value="${esc(want)}">${esc(want)} (fehlt in switches.json)</option>`);
+  if (sel.dataset.opts !== opts){ sel.innerHTML = opts; sel.dataset.opts = opts; }
+  sel.value = want; sel.disabled = readOnly;
+  if (want !== MODEL_ID || !GEO.length){ MODEL_ID = want; applyModel(); if (S.sel && !isPort(S.sel)) S.sel = null; }
+}
+/* Kabel an Ports, die das gewählte Modell nicht hat (bleiben gespeichert und tauchen beim alten Modell wieder auf) */
+function renderWarn(){
+  const bad = cableList().filter(c => [c.a, c.b].some(e => e && e.startsWith("sw-") && !isPort(e)));
+  const msgs = [...MODEL_ERR];
+  if (!MODELS[MODEL_ID]) msgs.push(`Modell „${MODEL_ID}“ steht nicht in switches.json; angezeigt wird ${M.name}.`);
+  if (bad.length) msgs.push(`${bad.length} Kabel ${bad.length === 1 ? "steckt" : "stecken"} an Ports, die ${M.name} nicht hat, und ${bad.length === 1 ? "fehlt" : "fehlen"} im Plan: ` +
+    bad.map(c => `Nr. ${c.nr ?? "?"} (${[c.a, c.b].filter(e => e && e.startsWith("sw-")).map(e => e.slice(3).replace(/-/g, "/")).join(", ")})`).join(", ") + ". Beim vorherigen Modell sind sie wieder da.");
+  const w = $("#warnbar"); w.hidden = !msgs.length; w.innerHTML = msgs.map(esc).join("<br>");
+}
+$("#swSel").addEventListener("change", e => {
+  const v = e.target.value, cur = {...(S.settings.rack || {}), switch: v};
+  S.settings.rack = cur; render(); write(() => col("settings").doc("rack").set(cur));
+});
 function renderMode(){
   const m = $("#modebar");
   $("#btnDraw").classList.toggle("on", S.drawing); $("#btnDraw").setAttribute("aria-pressed", S.drawing);
@@ -821,19 +931,14 @@ $("#btnAdd").addEventListener("click", newCable);
 $("#btnRoom").addEventListener("click", addRoom);
 
 /* Tastatur: Ports in vier Reihen, wie am Gerät */
-const NAV = [
-  ALL_PORTS.filter(i => i.startsWith("po-")),
-  ["sw-con","sw-mgmt", ...ALL_PORTS.filter(i => /^sw-1-\d-\d+$/.test(i) && +i.split("-")[3] % 2 === 1)],
-  ["sw-usb", ...ALL_PORTS.filter(i => /^sw-1-\d-\d+$/.test(i) && +i.split("-")[3] % 2 === 0)],
-  ALL_PORTS.filter(i => i.startsWith("pu-")),
-].map(r => r.sort((a,b) => pos(a).ax - pos(b).ax));
 function moveSel(key){
   if (!S.sel){ S.sel = "po-1"; render(); return; }
-  let ri = NAV.findIndex(r => r.includes(S.sel)), ci = NAV[ri].indexOf(S.sel);
+  let ri = NAV.findIndex(r => r.includes(S.sel)); if (ri < 0){ S.sel = "po-1"; render(); return; }
+  let ci = NAV[ri].indexOf(S.sel);
   if (key === "ArrowLeft") ci = Math.max(0, ci-1);
   else if (key === "ArrowRight") ci = Math.min(NAV[ri].length-1, ci+1);
   else {
-    const ax = pos(S.sel).ax; ri = Math.max(0, Math.min(3, ri + (key === "ArrowUp" ? -1 : 1)));
+    const ax = pos(S.sel).ax; ri = Math.max(0, Math.min(NAV.length-1, ri + (key === "ArrowUp" ? -1 : 1)));
     ci = NAV[ri].reduce((best, id, i) => Math.abs(pos(id).ax-ax) < Math.abs(pos(NAV[ri][best]).ax-ax) ? i : best, 0);
   }
   S.sel = NAV[ri][ci]; S.selCable = null; render();
@@ -842,10 +947,10 @@ let delArmed = 0;
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target, typing = t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable);
-  const pv = !$("#printview").hidden;
+  const pv = !$("#printview").hidden || !$("#labelview").hidden;
   if (e.key === "Escape"){
     if (typing){ t.blur(); return; }
-    if (pv){ $("#printview").hidden = true; return; }
+    if (pv){ $("#printview").hidden = true; closeLabels(); return; }
     if (!pop.hidden){ closePop(); return; }
     if (S.drawing || S.drawFrom){ S.drawing = false; S.drawFrom = null; render(); return; }
     if (S.sel || S.selCable){ S.sel = null; S.selCable = null; render(); }
@@ -861,7 +966,7 @@ document.addEventListener("keydown", e => {
     else { delArmed = Date.now(); setStatus("warn", "Nochmal Entf zum Löschen"); }
     return;
   }
-  const map = {k:toggleDraw, n:newCable, l:toggleList, r:addRoom, f:toggleColor, z:toggleNr, d:openPrint, "?":() => $("#keys").showModal(),
+  const map = {k:toggleDraw, n:newCable, l:toggleList, r:addRoom, f:toggleColor, z:toggleNr, d:openPrint, b:openLabels, "?":() => $("#keys").showModal(),
     x:() => { if (S.sel && !readOnly) focusLater("#pExt"); }};
   const fn = map[k.toLowerCase()];
   if (fn){ e.preventDefault(); fn(); }
@@ -927,7 +1032,7 @@ insp.addEventListener("click", e => {
     if (!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "Wirklich? Überschreibt die A-Nummern im Raum"; setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = "Im Raum durchnummerieren (1L, 1R, 2L …)"; } }, 3500); return; }
     const room = (S.ports[S.sel]||{}).room; const pre = S.sel.slice(0,3);
     let i = 0;
-    for (let k=1;k<=24;k++){ const id = pre + k; if ((S.ports[id]||{}).room !== room) continue; const v = Math.floor(i/2)+1 + (i%2 ? "R" : "L"); i++; if ((S.ports[id]||{}).anr !== v) setPort(id, "anr", v); }
+    for (let k=1;k<=PANEL_N;k++){ const id = pre + k; if ((S.ports[id]||{}).room !== room) continue; const v = Math.floor(i/2)+1 + (i%2 ? "R" : "L"); i++; if ((S.ports[id]||{}).anr !== v) setPort(id, "anr", v); }
   }
 });
 insp.addEventListener("keydown", e => { if (e.target.id === "pExt" && e.key === "Enter"){ e.preventDefault(); insp.querySelector("#pExtBtn").click(); } });
@@ -960,8 +1065,8 @@ function posterLayout(){
   const tableW = ncols ? ncols*colW + (ncols-1)*gap + 6 : 0;
   let s = Math.min(Hc / Y.H, (Wp - tableW) / W);
   // Naht bevorzugt in eine breitere Lücke zwischen Sechsergruppen legen (nur wenig verkleinern), sonst zwischen zwei Ports
-  const groupU = [X0 - 17, ...[6,12,18].map(k => (colX(k)+G.PW+colX(k+1))/2), (colX(24)+G.PW+SX0)/2];
-  const allU = Array.from({length:23}, (_, i) => (colX(i+1)+G.PW+colX(i+2))/2);
+  const groupU = [X0 - 17, ...[6,12,18].map(k => (colX(k)+G.PW+colX(k+1))/2), ...GEO.slice(1).map((g, i) => (GEO[i].gx(GEO[i].cols)+G.PW+g.x0)/2)];
+  const allU = Array.from({length:PANEL_N-1}, (_, i) => (colX(i+1)+G.PW+colX(i+2))/2);
   const free0 = Wp - W*s - tableW, natural = tableW ? 0 : free0/2;
   let ox = natural;
   const tryShift = us => { let best = Infinity; for (const u of us){ const o = A - u*s; if (o >= 0 && o <= free0 && Math.abs(o-natural) < best){ best = Math.abs(o-natural); ox = o; } } return best < Infinity; };
@@ -979,7 +1084,7 @@ function posterLayout(){
 function posterHtml(L){
   const date = new Date().toLocaleDateString("de-DE");
   const o = [];
-  if (S.pr.hf) o.push(`<div class="ph" style="left:0;top:0;width:${L.Wp}mm;height:${L.hh-2}mm"><b>Rack-Patchplan</b><span>ICX7250-48P · ${cableList().length} Kabel</span><span>Stand ${date}</span></div>`);
+  if (S.pr.hf) o.push(`<div class="ph" style="left:0;top:0;width:${L.Wp}mm;height:${L.hh-2}mm"><b>Rack-Patchplan</b><span>${esc(M.name)} · ${cableList().length} Kabel</span><span>Stand ${date}</span></div>`);
   o.push(`<svg class="rk" viewBox="0 0 ${W} ${Y.H}" xmlns="http://www.w3.org/2000/svg" style="left:${L.ox}mm;top:${L.top}mm;width:${L.rackW}mm;height:${Y.H*L.s}mm">${rackInner(true)}</svg>`);
   for (const c of L.cols){
     o.push(`<table style="left:${c.x}mm;top:${L.top}mm;width:${L.colW}mm"><colgroup><col style="width:6mm"><col style="width:4mm"><col style="width:13mm"><col style="width:13mm"><col style="width:44mm"><col style="width:12mm"></colgroup><thead><tr><th>Nr.</th><th></th><th>Von</th><th>Nach</th><th>Raum · Dose · Gerät</th><th>Länge</th></tr></thead><tbody>${c.rows.map(r => {
@@ -1020,6 +1125,7 @@ function fitSheets(){
 function renderPrint(){ $("#sheets").innerHTML = printPages(); fitSheets(); }
 function savePr(){ try{ localStorage.setItem("rp-print", JSON.stringify(S.pr)); }catch(_){} renderPrint(); }
 function openPrint(){
+  closeLabels();
   $("#pvOv").value = S.pr.ov; $("#pvHf").checked = !!S.pr.hf; $("#pvTbl").checked = !!S.pr.table;
   $("#printview").hidden = false; renderPrint();
 }
@@ -1029,15 +1135,200 @@ $("#pvTbl").addEventListener("change", e => { S.pr.table = e.target.checked; sav
 window.addEventListener("resize", () => { if (!$("#printview").hidden) fitSheets(); });
 $("#btnPrint").addEventListener("click", openPrint);
 $("#btnClosePrint").addEventListener("click", () => { $("#printview").hidden = true; });
-function save(filename, data){
+function save(filename, data, type){
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], {type:"application/json"})); a.download = filename;
+  a.href = URL.createObjectURL(new Blob([data], {type: type || "application/json"})); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 $("#btnSavePrint").addEventListener("click", () => window.print());
-window.addEventListener("beforeprint", () => { if ($("#printview").hidden) openPrint(); $("#sheets").style.zoom = 1; });
+window.addEventListener("beforeprint", () => { if (!$("#labelview").hidden) return; if ($("#printview").hidden) openPrint(); $("#sheets").style.zoom = 1; });
 window.addEventListener("afterprint", () => { if (!$("#printview").hidden) fitSheets(); });
 $("#btnJson").addEventListener("click", () => save(`rack-patchplan-sicherung-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({rooms:S.rooms, ports:S.ports, cables:S.cables, exported:new Date().toISOString()}, null, 2)));
+
+/* ---------- Beschriftungsstreifen für die Patchpanels (Druck und PDF) ---------- */
+/* Zeichenbreiten von Helvetica / Helvetica-Bold (Standard-AFM, 1/1000 em) für WinAnsi 32…255 –
+   so sind Vorschau, Druck und PDF gleich vermessen, und das PDF braucht keine eingebettete Schrift. */
+const HW = {r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const WIN = {"€":128,"‚":130,"ƒ":131,"„":132,"…":133,"†":134,"‡":135,"ˆ":136,"‰":137,"Š":138,"‹":139,"Œ":140,"Ž":142,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"˜":152,"™":153,"š":154,"›":155,"œ":156,"ž":158,"Ÿ":159};
+const winCode = ch => { const c = ch.codePointAt(0); if (c >= 32 && c < 127) return c; if (c >= 160 && c <= 255) return c; return WIN[ch] || (/\s/.test(ch) ? 32 : 63); };
+const textW = (t, bold, size) => { let w = 0; for (const ch of String(t)) w += (bold ? HW.b : HW.r)[winCode(ch) - 32] || 556; return w / 1000 * size; };
+const HS_MIN = .74;   // so weit darf Text schmaler gezogen werden, bevor die Schrift kleiner wird
+function fitLine(t, maxW, size, bold, minSize){
+  t = String(t).trim().replace(/\s+/g, " ");
+  for (;;){
+    const w = textW(t, bold, size);
+    if (w <= maxW) return {t, s:size, hs:1};
+    if (w * HS_MIN <= maxW) return {t, s:size, hs:maxW / w};
+    if (size * .92 >= minSize){ size *= .92; continue; }
+    while (t.length > 1 && textW(t + "…", bold, size) * HS_MIN > maxW) t = t.slice(0, -1);
+    t = t.trimEnd() + "…";
+    return {t, s:size, hs: Math.min(1, maxW / textW(t, bold, size))};
+  }
+}
+const LB_DEF = {w:135.5, h:6.5, per:8, nr:true, anr:true, room:true, dev:false, color:"stripe", skip:[]};
+const num = (v, d, lo, hi) => { const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+function lbCfg(){
+  const c = {...LB_DEF, ...(S.settings.labels || {})};
+  c.w = num(c.w, LB_DEF.w, 20, 180); c.h = num(c.h, LB_DEF.h, 3, 30); c.per = Math.round(num(c.per, LB_DEF.per, 1, PANEL_N));
+  if (!["none","stripe","fill"].includes(c.color)) c.color = LB_DEF.color;
+  if (!Array.isArray(c.skip)) c.skip = [];
+  return c;
+}
+const PANELS = [["po-", "Patchpanel oben", "oben"], ["pu-", "Patchpanel unten", "unten"]];
+const fieldRange = (L, f) => [f*L.per + 1, Math.min(PANEL_N, (f+1)*L.per)];
+const nFields = L => Math.ceil(PANEL_N / L.per);
+
+/* Ein Port-Feld: Zeile 1 Port-Nr. (links) und A-Nr. (rechts), darunter Raum und Gerät */
+function lbCell(o, L, pid, x, y, w, h){
+  const p = S.ports[pid] || {}, room = p.room && S.rooms[p.room] ? S.rooms[p.room] : null;
+  const rc = room ? validColor(room.color) : null;
+  let top = y, ink = "#000000";
+  if (rc && L.color === "fill"){ o.push({t:"rect", x, y, w, h, fill:rc}); ink = inkOn(rc); }
+  if (rc && L.color === "stripe"){ const sh = Math.min(1.1, h*.16); o.push({t:"rect", x, y, w, h:sh, fill:rc}); top += sh; }
+  const nr = L.nr ? String(+pid.slice(3)) : "", anr = L.anr ? String(p.anr || "").trim() : "";
+  const lines = [];
+  if (nr || anr) lines.push(null);
+  if (L.room && room) lines.push((room.short || "").trim() || room.name);
+  if (L.dev && p.device) lines.push(p.device);
+  if (!lines.length) return;
+  const pad = Math.min(.8, w*.05), iw = w - 2*pad, vpad = Math.min(.35, h*.05);
+  const ah = y + h - top - 2*vpad;
+  const s0 = Math.min(3.2, ah / (lines.length * 1.13)), lh = ah / lines.length;
+  lines.forEach((ln, i) => {
+    const by = top + vpad + lh*i + lh/2 + s0*.36;   // Grundlinie, optisch mittig in der Zeile
+    if (ln === null){
+      if (nr && anr){
+        const a = fitLine(nr, iw*.45, s0, true, s0*.6);
+        const b = fitLine(anr, iw - textW(a.t, true, a.s)*a.hs - Math.min(1, iw*.08), s0, true, s0*.6);
+        o.push({t:"text", x:x+pad, y:by, s:a.s, hs:a.hs, b:true, a:"l", str:a.t, fill:ink}, {t:"text", x:x+w-pad, y:by, s:b.s, hs:b.hs, b:true, a:"r", str:b.t, fill:ink});
+      } else { const a = fitLine(nr || anr, iw, s0, true, s0*.6); o.push({t:"text", x:x+w/2, y:by, s:a.s, hs:a.hs, b:true, a:"c", str:a.t, fill:ink}); }
+    } else { const a = fitLine(ln, iw, s0, false, s0*.6); o.push({t:"text", x:x+w/2, y:by, s:a.s, hs:a.hs, b:false, a:"c", str:a.t, fill:ink}); }
+  });
+}
+function lbStrip(o, L, pre, f, x, y, cap){
+  const cw = L.w / L.per, [k0, k1] = fieldRange(L, f), grey = "#8a939c";
+  for (let k=k0; k<=k1; k++) lbCell(o, L, pre + k, x + (k-k0)*cw, y, cw, L.h);
+  for (let i=1;i<L.per;i++) o.push({t:"line", x1:x+i*cw, y1:y, x2:x+i*cw, y2:y+L.h, stroke:grey, lw:.12});
+  o.push({t:"rect", x, y, w:L.w, h:L.h, stroke:grey, lw:.12});
+  // Schnittmarken außen an den Ecken
+  for (const [cx, cy] of [[x, y], [x+L.w, y], [x, y+L.h], [x+L.w, y+L.h]]){
+    const sx = cx === x ? -1 : 1, sy = cy === y ? -1 : 1;
+    o.push({t:"line", x1:cx+sx*1, y1:cy, x2:cx+sx*3.5, y2:cy, stroke:"#000000", lw:.15}, {t:"line", x1:cx, y1:cy+sy*1, x2:cx, y2:cy+sy*3, stroke:"#000000", lw:.15});
+  }
+  o.push({t:"text", x:x+L.w+5, y:y+L.h/2+.9, s:2.6, hs:1, b:false, a:"l", str:cap, fill:"#4f5a65"});
+}
+function labelPages(){
+  const L = lbCfg(), PW = 210, PH = 297, mx = 16, top = 22, bottom = PH - 22;
+  const date = new Date().toLocaleDateString("de-DE");
+  const pages = []; let o = null, y = 0;
+  const newPage = () => {
+    o = []; pages.push(o); y = top;
+    o.push({t:"text", x:mx, y:12, s:3.4, hs:1, b:true, a:"l", str:"Beschriftung Patchpanels", fill:"#141b22"},
+           {t:"text", x:PW-mx, y:12, s:2.6, hs:1, b:false, a:"r", str:`${M.name} · Stand ${date}`, fill:"#4f5a65"});
+    // Prüfstrich 100 mm
+    const ry = PH - 12, rx = mx;
+    o.push({t:"line", x1:rx, y1:ry, x2:rx+100, y2:ry, stroke:"#000000", lw:.2});
+    for (let i=0;i<=10;i++){ const t = i % 5 === 0 ? 2.4 : 1.2; o.push({t:"line", x1:rx+i*10, y1:ry-t, x2:rx+i*10, y2:ry, stroke:"#000000", lw:.15}); }
+    o.push({t:"text", x:rx+104, y:ry+.8, s:2.4, hs:1, b:false, a:"l", str:"Prüfstrich: muss genau 100 mm lang sein (Druck mit 100 %, nicht „An Seite anpassen“)", fill:"#4f5a65"});
+  };
+  const step = L.h + 7.5;
+  for (const [pre, title, short] of PANELS){
+    const fs = []; for (let f=0; f<nFields(L); f++) if (!L.skip.includes(pre + f)) fs.push(f);
+    if (!fs.length) continue;
+    if (!o || y + 10 + step > bottom) newPage();
+    o.push({t:"text", x:mx, y:y+4, s:3, hs:1, b:true, a:"l", str:title, fill:"#141b22"}); y += 10;
+    for (const f of fs){
+      if (y + L.h + 4 > bottom){ newPage(); o.push({t:"text", x:mx, y:y+4, s:3, hs:1, b:true, a:"l", str:title + " (Fortsetzung)", fill:"#141b22"}); y += 10; }
+      const [k0, k1] = fieldRange(L, f);
+      lbStrip(o, L, pre, f, mx + 4, y, `${short} ${k0}–${k1}`);
+      y += step;
+    }
+    y += 4;
+  }
+  if (!pages.length) newPage();
+  return pages;
+}
+/* Vorschau/Druck als SVG in Millimetern */
+const LB_FONT = `Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif`;
+function lbSvg(prims){
+  const f = n => +n.toFixed(3);
+  const body = prims.map(p => {
+    if (p.t === "rect") return `<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" fill="${p.fill || "none"}"${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.lw}"` : ""}/>`;
+    if (p.t === "line") return `<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" stroke="${p.stroke}" stroke-width="${p.lw}"/>`;
+    const anchor = {l:"start", c:"middle", r:"end"}[p.a];
+    return `<text transform="translate(${f(p.x)},${f(p.y)}) scale(${f(p.hs)},1)" font-size="${f(p.s)}" font-weight="${p.b ? 700 : 400}" text-anchor="${anchor}" fill="${p.fill}">${esc(p.str)}</text>`;
+  }).join("");
+  return `<svg class="lpage" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" font-family='${LB_FONT}'><rect width="210" height="297" fill="#fff"/>${body}</svg>`;
+}
+/* Minimaler PDF-Schreiber: Helvetica (Standardschrift, nicht eingebettet), WinAnsi, A4 hoch */
+function labelPdf(pages){
+  const k = 72/25.4, PHpt = 297*k, n = v => String(+v.toFixed(3));
+  const rgb = hex => { const h = validColor(hex).slice(1); return [0,2,4].map(i => n(parseInt(h.substr(i,2),16)/255)).join(" "); };
+  const pstr = t => "(" + [...String(t)].map(ch => { const c = winCode(ch); return c === 40 || c === 41 || c === 92 ? "\\" + String.fromCharCode(c) : c < 127 ? String.fromCharCode(c) : "\\" + c.toString(8).padStart(3, "0"); }).join("") + ")";
+  const content = prims => prims.map(p => {
+    if (p.t === "rect"){
+      const r = `${n(p.x*k)} ${n(PHpt-(p.y+p.h)*k)} ${n(p.w*k)} ${n(p.h*k)} re`;
+      return p.fill ? `${rgb(p.fill)} rg ${r} f` : `${rgb(p.stroke)} RG ${n(p.lw*k)} w ${r} S`;
+    }
+    if (p.t === "line") return `${rgb(p.stroke)} RG ${n(p.lw*k)} w ${n(p.x1*k)} ${n(PHpt-p.y1*k)} m ${n(p.x2*k)} ${n(PHpt-p.y2*k)} l S`;
+    const w = textW(p.str, p.b, p.s) * p.hs, x = p.a === "l" ? p.x : p.a === "c" ? p.x - w/2 : p.x - w;
+    return `BT /${p.b ? "F2" : "F1"} ${n(p.s*k)} Tf ${n(p.hs*100)} Tz ${rgb(p.fill)} rg ${n(x*k)} ${n(PHpt-p.y*k)} Td ${pstr(p.str)} Tj ET`;
+  }).join("\n");
+  const objs = [];
+  const kids = pages.map((_, i) => `${5 + 2*i} 0 R`).join(" ");
+  objs[1] = `<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>`;
+  objs[2] = `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`;
+  objs[3] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>`;
+  objs[4] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`;
+  pages.forEach((pg, i) => {
+    const c = content(pg);
+    objs[5 + 2*i] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(210*k)} ${n(PHpt)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + 2*i} 0 R >>`;
+    objs[6 + 2*i] = `<< /Length ${c.length} >>\nstream\n${c}\nendstream`;
+  });
+  const info = objs.length;
+  objs[info] = `<< /Title (Beschriftung Patchpanels) /Producer (rackplan) >>`;
+  let out = "%PDF-1.4\n"; const off = [];
+  for (let i=1;i<objs.length;i++){ off[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const x = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return out;   // reines ASCII (Sonderzeichen als Oktal-Escapes), also Länge = Bytes
+}
+function renderLabels(){
+  const L = lbCfg(), box = $("#labelview");
+  for (const el of box.querySelectorAll("[data-lb]")){
+    el.disabled = readOnly;
+    if (el === document.activeElement) continue;
+    const v = L[el.dataset.lb];
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  }
+  const chips = PANELS.map(([pre, , short]) => Array.from({length:nFields(L)}, (_, f) => { const [a, b] = fieldRange(L, f), on = !L.skip.includes(pre + f);
+    return `<button data-fld="${pre}${f}" class="${on ? "on" : ""}" aria-pressed="${on}">${short} ${a}–${b}</button>`; }).join("")).join("");
+  $("#lbFields").innerHTML = `<span class="lbgrp"><b>Streifen</b>${chips}</span>`;
+  $("#lbpages").innerHTML = labelPages().map(lbSvg).join("");
+}
+function setLb(patch){
+  const cur = {...lbCfg(), ...patch};
+  S.settings.labels = cur; render();
+  write(() => col("settings").doc("labels").set(cur));
+}
+const setPage = landscape => { $("#pagecss").textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:0}`; };
+function openLabels(){ $("#printview").hidden = true; $("#labelview").hidden = false; setPage(false); renderLabels(); }
+function closeLabels(){ $("#labelview").hidden = true; setPage(true); }
+$("#btnLabels").addEventListener("click", openLabels);
+$("#lbClose").addEventListener("click", closeLabels);
+$("#lbPrint").addEventListener("click", () => window.print());
+$("#lbPdf").addEventListener("click", () => save(`patchpanel-beschriftung-${new Date().toISOString().slice(0,10)}.pdf`, labelPdf(labelPages()), "application/pdf"));
+$("#labelview").addEventListener("change", e => {
+  const f = e.target.dataset.lb; if (!f) return;
+  setLb({[f]: e.target.type === "checkbox" ? e.target.checked : e.target.value});
+});
+$("#lbFields").addEventListener("click", e => {
+  const b = e.target.closest("button[data-fld]"); if (!b || readOnly) return;
+  const L = lbCfg(), k = b.dataset.fld;
+  setLb({skip: L.skip.includes(k) ? L.skip.filter(x => x !== k) : [...L.skip, k]});
+});
 
 /* ---------- Start: lokaler Dienst (rackplan.py) ---------- */
 let knownRev = null;
@@ -1054,15 +1345,25 @@ db = {collection: n => ({doc: id => { id = id || mkid(); const p = `/api/${n}/${
 async function reload(){
   try {
     const d = await api("GET", "/api/data");
-    for (const n of ["rooms","ports","cables"]){ S[n] = d[n] || {}; loaded.add(n); }
+    for (const n of ["rooms","ports","cables","settings"]){ S[n] = d[n] || {}; loaded.add(n); }
     knownRev = d.rev;
     if (S.selCable && !S.cables[S.selCable]) S.selCable = null;
     render(); return true;
   } catch(e){ setStatus("err", "Laden fehlgeschlagen: " + e.message); return false; }
 }
+async function loadModels(){
+  try {
+    const d = await api("GET", "/api/switches");
+    MODEL_ERR = (d.errors || []).map(e => "Switch-Konfiguration: " + e);
+    const m = Object.fromEntries(Object.entries(d.models || {}).filter(([, v]) => cleanModel(v)));
+    if (Object.keys(m).length) MODELS = m;
+  } catch(e){ MODEL_ERR = ["Switch-Modelle nicht geladen: " + e.message]; }
+  GEO = [];   // neu anwenden
+}
+applyModel();
 render();
 setStatus("", "Lädt …");
-reload().then(ok => { if (ok) setStatus("ok", "Daten geladen"); });
+loadModels().then(reload).then(ok => { if (ok) setStatus("ok", "Daten geladen"); });
 /* Lebenszeichen; hat sich die Datei geändert (anderes Fenster, Editor), neu laden */
 async function ping(){
   try {

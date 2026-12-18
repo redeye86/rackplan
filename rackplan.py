@@ -4,7 +4,8 @@
 Start:  python3 rackplan.py            (öffnet den Browser, wenn eine grafische Sitzung da ist)
         python3 rackplan.py --no-browser --port 8765
 
-Die Daten liegen in rackplan-data.json neben diesem Skript (lesbares JSON). Vor der ersten
+Die Daten liegen in rackplan-data.json neben diesem Skript (lesbares JSON). Switch-Modelle stehen in
+switches.json, eigene Modelle optional in switches.local.json. Vor der ersten
 Änderung je Start wird die vorherige Fassung als rackplan-data.json.bak gesichert.
 Der Dienst lauscht nur auf 127.0.0.1 und beendet sich von selbst, wenn kein Browser-Tab
 mehr offen ist (oder mit Strg+C bzw. dem Knopf „Beenden“ in der Seite).
@@ -15,7 +16,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.request import urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COLLECTIONS = ("rooms", "ports", "cables")
+COLLECTIONS = ("rooms", "ports", "cables", "settings")
 ID_RE = re.compile(r"^[A-Za-z0-9_.:\-]{1,80}$")
 SIGNATURE = "rackplan-1"
 IDLE_AFTER_BYE = 15      # s nach dem Schließen des letzten Tabs
@@ -159,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self.server.store.snapshot())
         if p == ["api", "ping"]:
             return self._send(200, {"app": SIGNATURE, "rev": self.server.store.current_rev()})
+        if p == ["api", "switches"]:
+            return self._send(200, load_switches())
         return self._send(404, {"error": "not found"})
 
     def _write_allowed(self):
@@ -212,6 +215,26 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
         return self._send(404, {"error": "not found"})
+
+
+def load_switches():
+    """Switch-Modelle aus switches.json (im Repo) und switches.local.json (eigene, optional).
+    Gleiche Schlüssel in der lokalen Datei ersetzen die mitgelieferten."""
+    models, errors = {}, []
+    for name in ("switches.json", "switches.local.json"):
+        path = os.path.join(HERE, name)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                d = json.load(f)
+            m = d.get("models") if isinstance(d, dict) else None
+            if not isinstance(m, dict):
+                raise ValueError("Schlüssel \"models\" fehlt")
+            models.update({k: v for k, v in m.items() if isinstance(v, dict) and ID_RE.match(k)})
+        except (OSError, ValueError) as e:
+            errors.append(f"{name}: {e}")
+    return {"models": models, "errors": errors}
 
 
 class Server(ThreadingHTTPServer):
