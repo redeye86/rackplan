@@ -8,7 +8,7 @@ Die Daten liegen in rackplan-data.json neben diesem Skript (lesbares JSON). Swit
 switches.json, eigene Modelle optional in switches.local.json. Vor der ersten
 Änderung je Start wird die vorherige Fassung als rackplan-data.json.bak gesichert.
 Der Dienst lauscht nur auf 127.0.0.1 und beendet sich von selbst, wenn kein Browser-Tab
-mehr offen ist (oder mit Strg+C bzw. dem Knopf „Beenden“ in der Seite).
+mehr offen ist (oder mit Strg+C).
 Nur Python-Standardbibliothek, keine Zusatzpakete.
 """
 import argparse, json, os, re, shutil, sys, tempfile, threading, time, webbrowser
@@ -308,7 +308,7 @@ def main():
     if not srv:
         sys.exit("Kein freier Port gefunden.")
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print(f"Rack-Patchplan: {url}\nDaten: {store.path}\nBeenden mit Strg+C oder „Beenden“ in der Seite.")
+    print(f"Rack-Patchplan: {url}\nDaten: {store.path}\nBeenden mit Strg+C.")
     threading.Thread(target=srv.watch, daemon=True).start()
     if open_browser:
         threading.Timer(0.3, webbrowser.open, args=(url,)).start()

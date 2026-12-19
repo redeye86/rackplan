@@ -22,18 +22,21 @@ cp demo-data.json /tmp/demo.json && python3 rackplan.py --data /tmp/demo.json
 
 ## Funktionen
 
-- Kabel zeichnet man per Klick von Port zu Port. Ein Klick auf ein Kabel öffnet ein Popup mit Farbe, Länge, Typ und Notiz.
+- Kabel zeichnet man per Ziehen mit der Maus von Port zu Port oder per Klick von Port zu Port im Zieh-Modus (`K`). Ein Klick auf ein Kabel öffnet ein Popup mit Farbe, Länge, Typ und Notiz.
+- Ein Klick auf einen Port öffnet dort ein Popup für Raum, A-Nummer, Gerät, Symbol und Notiz (beim Switch Modul/Speed und PoE). Mit den Pfeiltasten wandert es von Port zu Port.
 - Pro Port ist nur ein Kabel erlaubt. Seite und Server prüfen das.
 - Externe Geräte stehen in einer Tabelle links neben dem Rack.
 - Räume haben Farben, zu den Geräten gibt es Material Design Icons (Apache 2.0, eingebettet).
-- Die Kabelliste lässt sich mit der Taste `L` ein- und ausblenden. `?` zeigt alle Tastenkürzel.
-- Gedruckt wird auf 2× A4 quer mit Kleberand und Passmarken.
+- Kabelliste (`L`) und Räume (`R`) öffnen sich als eigene Fenster. `?` zeigt alle Tastenkürzel.
+- Lange Querkabel zwischen Patchpanel und Switch laufen auf einer eigenen Spur dicht am Patchpanel und hinter den anderen Kabeln; die Kabelnummern liegen immer obenauf.
+- `T` oder der Knopf mit Sonne/Mond schaltet zwischen automatisch, hell und dunkel um. Der Browser merkt sich die Wahl.
+- Gedruckt wird auf 2× A4 quer mit Kleberand und Passmarken. In der Druckansicht lassen sich Rack und Kabelliste einzeln an- und abwählen; nur die Kabelliste ergibt eigene A4-Seiten hochkant mit Raum, Dose, Gerät, Typ, Länge und Notiz.
 
 ![Kabel-Popup](docs/popup.png)
 
 ## Switch-Modelle
 
-Welcher Switch zwischen den Patchpanels sitzt, wählt man oben links im Kopf der Seite; die Wahl steht in der Datendatei.
+Welcher Switch zwischen den Patchpanels sitzt, wählt man per Klick auf den Switch-Namen oben links (öffnet ein Fenster mit allen Modellen); die Wahl steht in der Datendatei.
 Die Modelle stehen in `switches.json`: die ICX7250-48P/-24P und generische Switches mit 5, 8, 8+2 SFP, 16, 24, 24+4 SFP+, 48 und 48+4 SFP+ Ports.
 Eigene Modelle kommen in `switches.local.json` (gleiches Format, wird nicht eingecheckt):
 

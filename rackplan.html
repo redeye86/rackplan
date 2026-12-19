@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rack-Patchplan</title>
+<script>try{const t=localStorage.getItem("rp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}</script>
 <style>
 /* Layout: Rack-Ansicht über die volle Breite (links Tabelle der externen Geräte, dann Patchpanel oben,
    Switch mit Sonderports, Patchpanel unten), darunter Kabelliste und Port-Inspektor. */
 :root{
+  color-scheme:light;
   --bg:#eceff2; --surface:#ffffff; --surface-2:#f5f7f9; --ink:#141b22; --muted:#5a6672; --line:#cbd2da;
   --accent:#0b7480; --accent-ink:#ffffff; --danger:#b3261e; --warn:#c27400; --ok:#2e7d4f;
   --face-pp:#d5dbe1; --face-pp-edge:#b9c1ca; --port:#f8fafb; --port-ink:#141b22; --xrow:#eef1f4;
-  --face-sw:#262c33; --sw-port:#3d454f; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.38);
+  --face-sw:#262c33; --sw-port:#3d454f; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.38); --halo-dk:rgba(0,0,0,.38);
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-cond:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
@@ -20,12 +22,12 @@
   --bg:#0f1317; --surface:#161b21; --surface-2:#1c232a; --ink:#e3e8ed; --muted:#93a0ac; --line:#2d363f;
   --accent:#3fb6c1; --accent-ink:#06282c; --danger:#ef6b62; --warn:#f0a43a; --ok:#5cc28a;
   --face-pp:#2a323b; --face-pp-edge:#3a444f; --port:#3a434d; --port-ink:#e3e8ed; --xrow:#1f272f;
-  --face-sw:#07090b; --sw-port:#353e48; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.55); color-scheme:dark}}
+  --face-sw:#07090b; --sw-port:#353e48; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.55); --halo-dk:rgba(215,225,235,.7); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1317; --surface:#161b21; --surface-2:#1c232a; --ink:#e3e8ed; --muted:#93a0ac; --line:#2d363f;
   --accent:#3fb6c1; --accent-ink:#06282c; --danger:#ef6b62; --warn:#f0a43a; --ok:#5cc28a;
   --face-pp:#2a323b; --face-pp-edge:#3a444f; --port:#3a434d; --port-ink:#e3e8ed; --xrow:#1f272f;
-  --face-sw:#07090b; --sw-port:#353e48; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.55); color-scheme:dark}
+  --face-sw:#07090b; --sw-port:#353e48; --sw-port-ink:#e8edf1; --halo:rgba(0,0,0,.55); --halo-dk:rgba(215,225,235,.7); color-scheme:dark}
 
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body)}
 *,*::before,*::after{box-sizing:border-box}
@@ -44,6 +46,16 @@ button.danger{color:var(--danger)}
 button:disabled{opacity:.45;cursor:not-allowed}
 kbd{font:600 10.5px/1 var(--f-mono);border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.7}
 .status{font:500 12px/1 var(--f-mono);padding:6px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.status[hidden]{display:none}
+.linkbtn{border:0;background:none;padding:2px 0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.linkbtn:hover{color:var(--ink)}
+button.icon{padding:6px 8px}
+button.icon svg{width:18px;height:18px;fill:currentColor;display:block}
+.swlist{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;max-height:min(60vh,520px);overflow:auto}
+.swlist label{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.swlist label:hover{background:var(--surface-2)}
+.swlist label:has(input:checked){background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.swlist small{color:var(--muted);font:12px var(--f-mono)}
 .status.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .status.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 .status.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
@@ -57,8 +69,6 @@ header.bar .sub select{font:13px var(--f-body);color:var(--ink);background:var(-
 #rack{display:block;width:100%;min-width:1100px;height:auto;user-select:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:12px;padding:0 14px 10px}
 .legend span{display:inline-flex;gap:6px;align-items:center}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
-@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card h2{font:600 15px/1.2 var(--f-cond);margin:0;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -90,6 +100,8 @@ table.cab td.ep{min-width:180px}
 .ico{width:18px;height:18px;fill:currentColor;flex:none}
 .icobtn{padding:5px 7px}
 .insp{display:flex;flex-direction:column;gap:10px}
+.insp.cpop{width:360px;max-height:calc(100vh - 16px);overflow:auto}
+.insp.cpop:has(.icopal){overflow:visible}
 .cpop{position:fixed;z-index:40;width:340px;max-width:calc(100vw - 16px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;display:flex;flex-direction:column;gap:9px}
 .cpop[hidden]{display:none}
 .cpop .cphead{display:flex;align-items:center;gap:8px}
@@ -116,6 +128,12 @@ table.cab td.ep{min-width:180px}
 .ro-note{font-size:12.5px;color:var(--warn)}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:18px;max-width:min(520px,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog.big{width:min(1240px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 48px);overflow:auto}
+dialog.mid{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto}
+dialog .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+dialog .dhead h2{margin:0}
+dialog .x{padding:4px 9px;font-size:16px;line-height:1}
+dialog .rooms{margin-bottom:10px}
 dialog h2{font:600 16px/1.2 var(--f-cond);margin:0 0 10px}
 dl.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:13px}
 dl.keys dt{text-align:right}
@@ -142,6 +160,7 @@ dl.keys dd{margin:0}
 .rk .room text{font:600 9px var(--f-cond);text-anchor:middle;dominant-baseline:central}
 .rk .face-lbl{font:600 9px var(--f-cond);fill:var(--sw-port-ink);opacity:.7;letter-spacing:.06em}
 .rk .cab-o{fill:none;stroke:var(--halo);stroke-linecap:round;stroke-linejoin:round}
+.rk .cab-o.dk{stroke:var(--halo-dk)}
 .rk .cab{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rk .cab-hit{fill:none;stroke:transparent;stroke-width:10;cursor:pointer}
 .rk .badge text{font:600 7.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
@@ -153,6 +172,11 @@ dl.keys dd{margin:0}
 .rk .xport{font:500 7.5px var(--f-mono);fill:var(--muted);text-anchor:end;dominant-baseline:central}
 .rk .xico{fill:var(--ink)}
 .rk [data-port],.rk [data-cable]{cursor:pointer}
+.rk [data-port]{touch-action:none}
+.rk{user-select:none;-webkit-user-select:none}
+.rk .dragline{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:6 4;stroke-linecap:round;pointer-events:none}
+.rk .dragline.ok{stroke-dasharray:none}
+body.dragging,body.dragging .rk [data-port]{cursor:crosshair}
 .rk .dim{opacity:.18}
 
 /* --- Druckansicht --- */
@@ -185,7 +209,7 @@ dl.keys dd{margin:0}
 <style id="pagecss">@page{size:A4 landscape;margin:0}</style>
 <style id="printcss">
 .page{width:297mm;height:210mm;box-sizing:border-box;background:#fff;color:#141b22;overflow:hidden;break-after:page;page-break-after:always;position:relative;
-  --face-pp:#dfe3e8;--face-pp-edge:#9aa4ae;--port:#ffffff;--port-ink:#141b22;--face-sw:#2a3037;--sw-port:#4a535d;--sw-port-ink:#ffffff;--halo:rgba(0,0,0,.45);--accent:#0b7480;--warn:#c27400;--muted:#4f5a65;--ink:#141b22;--line:#c3cad2;--xrow:#eef1f4;
+  --face-pp:#dfe3e8;--face-pp-edge:#9aa4ae;--port:#ffffff;--port-ink:#141b22;--face-sw:#2a3037;--sw-port:#4a535d;--sw-port-ink:#ffffff;--halo:rgba(0,0,0,.45);--halo-dk:rgba(0,0,0,.45);--accent:#0b7480;--warn:#c27400;--muted:#4f5a65;--ink:#141b22;--line:#c3cad2;--xrow:#eef1f4;
   --f-body:"IBM Plex Sans",system-ui,sans-serif;--f-cond:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;--f-mono:"IBM Plex Mono",monospace;
   font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page .win{position:absolute;overflow:hidden}
@@ -201,6 +225,15 @@ dl.keys dd{margin:0}
 .page .cd{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;border:.15mm solid #555;vertical-align:-.5mm}
 .page .tick{position:absolute;background:#333}
 .page .waste{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:7pt;color:#8a939c;letter-spacing:.1em}
+.page.lst{width:210mm;height:297mm;padding:12mm 12mm 10mm;display:flex;flex-direction:column}
+.page.lst .ph{margin-bottom:3mm}
+.page.lst table{width:100%;font-size:8pt;line-height:1.2}
+.page.lst th{font-size:6.8pt;padding:.8mm 1mm}
+.page.lst td{height:5mm;padding:.6mm 1mm;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;vertical-align:top}
+.page.lst td.n,.page.lst td.c{white-space:nowrap}
+.page.lst td.c{text-align:center}
+.page.lst .cd{width:3.2mm;height:3.2mm}
+.page.lst .pf{margin-top:auto}
 .page .glue{position:absolute;font-size:6pt;color:#8a939c;text-align:center;line-height:1.1}
 </style>
 
@@ -210,17 +243,19 @@ dl.keys dd{margin:0}
   <header class="bar">
     <div class="titlebox">
       <h1>Rack-Patchplan</h1>
-      <span class="sub"><label>Switch <select id="swSel" aria-label="Switch-Modell"></select></label> zwischen Patchpanel oben und unten</span>
+      <span class="sub"><button id="btnSw" class="linkbtn" title="Switch-Modell wählen"></button> zwischen Patchpanel oben und unten</span>
     </div>
     <div class="actions">
-      <span class="status" id="status">Lädt …</span>
+      <span class="status" id="status" role="status" aria-live="polite">Lädt …</span>
       <button id="btnDraw" title="Zwei Ports nacheinander anklicken">Kabel ziehen <kbd>K</kbd></button>
       <button id="btnColor" title="Linien in Kabelfarbe oder Raumfarbe zeigen">Linien: Kabelfarbe <kbd>F</kbd></button>
       <button id="btnNr" class="on" aria-pressed="true">Nummern <kbd>Z</kbd></button>
+      <button id="btnList" title="Alle Kabel als Tabelle">Kabelliste <span class="num cabcount"></span> <kbd>L</kbd></button>
+      <button id="btnRooms" title="Räume, Farben und Kürzel">Räume <span class="num roomcount"></span> <kbd>R</kbd></button>
       <button id="btnPrint">Druckansicht <kbd>D</kbd></button>
       <button id="btnLabels" title="Beschriftungsstreifen für die Patchpanels">Beschriftung <kbd>B</kbd></button>
+      <button id="btnTheme" class="ghost icon" title="Farbschema (T)" aria-label="Farbschema"></button>
       <button id="btnKeys" class="ghost" title="Tastenkürzel">Tasten <kbd>?</kbd></button>
-      <button id="btnQuit" class="ghost" title="Lokalen Dienst beenden">Beenden</button>
     </div>
   </header>
 
@@ -231,6 +266,7 @@ dl.keys dd{margin:0}
     <div class="scroll"><svg id="rack" class="rk" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rack-Ansicht mit externen Geräten, Patchpanels und Switch"></svg></div>
     <div class="legend">
       <span>Port anklicken: bearbeiten</span>
+      <span>Von Port zu Port ziehen: neues Kabel</span>
       <span>Kabel oder Zeile links anklicken: Daten im Popup bearbeiten</span>
       <span><svg width="10" height="10" aria-hidden="true"><polygon points="0,0 10,0 10,10" fill="var(--warn)"/></svg> PoE aktiv</span>
       <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#3ccf6e"/></svg> Link</span>
@@ -238,42 +274,39 @@ dl.keys dd{margin:0}
     </div>
   </section>
 
-  <section class="grid">
-    <div class="card">
-      <div class="head">
-        <h2>Kabel <span class="num" id="cabcount"></span></h2>
-        <div class="actions">
-          <button id="btnList" aria-expanded="false" aria-controls="cablist">Kabelliste zeigen <kbd>L</kbd></button>
-          <button id="btnAdd">Kabel hinzufügen <kbd>N</kbd></button>
-          <button id="btnJson" class="ghost">Sicherung (.json)</button>
-        </div>
-      </div>
-      <p class="hint" id="cabhint">Ein Klick auf ein Kabel im Plan (oder auf eine Zeile links bei den externen Geräten) öffnet seine Daten direkt dort.</p>
-      <div id="cablist" hidden><div class="tablewrap" id="cabwrap"></div>
-      <p class="hint">Pro Port ist ein Kabel möglich; belegte Ports sind in der Auswahl gesperrt. Von und Nach können ein Port oder „Extern“ sein (ein Gerät, das direkt am Switch steckt; es erscheint links in der Rack-Ansicht). Neue Kabel bekommen 0,25 m. Änderungen werden beim Verlassen des Feldes gespeichert.</p></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-      <div class="card insp" id="insp"></div>
-      <div class="card">
-        <div class="head"><h2>Räume</h2><button id="btnRoom">Raum hinzufügen <kbd>R</kbd></button></div>
-        <div class="rooms" id="rooms"></div>
-      </div>
-    </div>
-  </section>
 </div>
 
+<dialog id="dlgCab" class="big" aria-labelledby="dlgCabT">
+  <div class="dhead"><h2 id="dlgCabT">Kabelliste <span class="num cabcount"></span></h2>
+    <div class="actions"><button id="btnAdd">Kabel hinzufügen</button><button id="btnJson" class="ghost">Sicherung (.json)</button><button class="ghost x" data-close title="Schließen (Esc)" aria-label="Schließen">×</button></div></div>
+  <div id="cablist"><div class="tablewrap" id="cabwrap"></div>
+  <p class="hint">Pro Port ist ein Kabel möglich; belegte Ports sind in der Auswahl gesperrt. Von und Nach können ein Port oder „Extern“ sein (ein Gerät, das direkt am Switch steckt; es erscheint links in der Rack-Ansicht). Neue Kabel bekommen 0,25 m. Änderungen werden beim Verlassen des Feldes gespeichert.</p></div>
+</dialog>
+<dialog id="dlgRooms" class="mid" aria-labelledby="dlgRoomsT">
+  <div class="dhead"><h2 id="dlgRoomsT">Räume <span class="num roomcount"></span></h2>
+    <div class="actions"><button id="btnRoom">Raum hinzufügen</button><button class="ghost x" data-close title="Schließen (Esc)" aria-label="Schließen">×</button></div></div>
+  <div class="rooms" id="rooms"></div>
+  <p class="hint">Die Farbe färbt die Ports im Patchpanel. Das Kürzel erscheint auf den Beschriftungsstreifen (leer = Raumname).</p>
+</dialog>
+<dialog id="dlgSw" class="mid" aria-labelledby="dlgSwT">
+  <div class="dhead"><h2 id="dlgSwT">Switch-Modell</h2><button class="ghost x" data-close title="Schließen (Esc)" aria-label="Schließen">×</button></div>
+  <div class="swlist" id="swList" role="radiogroup" aria-labelledby="dlgSwT"></div>
+  <p class="hint">Eigene Modelle kommen in <code>switches.local.json</code> (siehe README). Kabel an Ports, die das neue Modell nicht hat, bleiben gespeichert und sind beim alten Modell wieder da.</p>
+</dialog>
 <div id="cabpop" class="cpop" role="dialog" aria-label="Kabel bearbeiten" hidden></div>
+<div id="insp" class="cpop insp" role="dialog" aria-label="Port bearbeiten" hidden></div>
 <datalist id="types"></datalist>
 
 <div id="printview" hidden>
   <div class="pvbar">
     <button id="btnSavePrint" class="primary">Drucken <kbd>Strg+P</kbd></button>
+    <label><input id="pvRack" type="checkbox"> Rack</label>
+    <label><input id="pvTbl" type="checkbox"> Kabelliste</label>
     <label>Kleberand <input id="pvOv" type="number" min="10" max="80" step="5"> mm</label>
     <label><input id="pvHf" type="checkbox"> Kopf- und Fußzeile</label>
-    <label><input id="pvTbl" type="checkbox"> Kabelliste</label>
     <button id="btnClosePrint" style="margin-left:auto">Schließen <kbd>Esc</kbd></button>
   </div>
-  <p class="pvnote">Blatt 1 am dicken Passstrich abschneiden (auf einen Millimeter kommt es nicht an) und auf den Kleberand von Blatt 2 legen. Ausrichten nicht an der Papierkante, sondern so, dass die schrägen Passstriche oben und unten ohne Stufe weiterlaufen; dann stimmen auch die Abstände der Ports an der Naht. Im Druckdialog: A4 quer, Skalierung 100 % (nicht „An Seite anpassen“), Ränder „Keine“; dann druckt der Browser auch keine eigene Kopf- und Fußzeile.</p>
+  <p class="pvnote" id="pvNote">Blatt 1 am dicken Passstrich abschneiden (auf einen Millimeter kommt es nicht an) und auf den Kleberand von Blatt 2 legen. Ausrichten nicht an der Papierkante, sondern so, dass die schrägen Passstriche oben und unten ohne Stufe weiterlaufen; dann stimmen auch die Abstände der Ports an der Naht. Im Druckdialog: A4 quer, Skalierung 100 % (nicht „An Seite anpassen“), Ränder „Keine“; dann druckt der Browser auch keine eigene Kopf- und Fußzeile.</p>
   <div id="sheetsbox"><div id="sheets"></div></div>
 </div>
 
@@ -301,18 +334,19 @@ dl.keys dd{margin:0}
 <dialog id="keys">
   <h2>Tastenkürzel</h2>
   <dl class="keys">
-    <dt><kbd>K</kbd></dt><dd>Kabel ziehen ein/aus (zwei Ports nacheinander wählen)</dd>
-    <dt><kbd>N</kbd></dt><dd>Neues Kabel ab dem gewählten Port (sonst leer)</dd>
+    <dt><kbd>K</kbd></dt><dd>Kabel ziehen ein/aus (zwei Ports nacheinander wählen); mit der Maus geht es auch direkt per Ziehen von Port zu Port</dd>
+    <dt><kbd>N</kbd></dt><dd>Neues Kabel ab dem gewählten Port (sonst leer); in der Kabelliste über „Kabel hinzufügen“</dd>
     <dt><kbd>X</kbd></dt><dd>Externes Gerät an den gewählten Port hängen</dd>
-    <dt><kbd>R</kbd></dt><dd>Neuer Raum</dd>
-    <dt><kbd>L</kbd></dt><dd>Große Kabelliste ein-/ausblenden</dd>
-    <dt><kbd>← → ↑ ↓</kbd></dt><dd>Port wählen</dd>
+    <dt><kbd>R</kbd></dt><dd>Räume öffnen (Farbe, Name, Kürzel)</dd>
+    <dt><kbd>L</kbd></dt><dd>Kabelliste öffnen</dd>
+    <dt><kbd>← → ↑ ↓</kbd></dt><dd>Port wählen (das Port-Fenster wandert mit)</dd>
     <dt><kbd>Enter</kbd></dt><dd>Im Zieh-Modus: Port als Start bzw. Ziel; sonst Gerät bearbeiten</dd>
     <dt><kbd>Entf</kbd></dt><dd>Geöffnetes Kabel löschen (zweimal drücken)</dd>
     <dt><kbd>F</kbd></dt><dd>Linien in Kabelfarbe oder Raumfarbe</dd>
     <dt><kbd>Z</kbd></dt><dd>Kabelnummern ein/aus</dd>
     <dt><kbd>D</kbd></dt><dd>Druckansicht</dd>
     <dt><kbd>B</kbd></dt><dd>Beschriftungsstreifen (Druck und PDF)</dd>
+    <dt><kbd>T</kbd></dt><dd>Ansicht: automatisch, hell, dunkel</dd>
     <dt><kbd>Esc</kbd></dt><dd>Abbrechen, Auswahl aufheben</dd>
   </dl>
   <form method="dialog"><button class="primary">Schließen</button></form>
@@ -347,7 +381,7 @@ const DEFAULT_LEN = "0,25 m";
 
 /* ---------- Zustand ---------- */
 const S = {rooms:{}, ports:{}, cables:{}, settings:{}, sel:null, selCable:null, drawFrom:null, drawing:false, showNr:true, colorMode:"cable", hover:null,
-  pr:{ov:20, hf:false, table:true}};
+  pr:{ov:20, hf:false, table:true, rack:true}};
 let db = null, dl = null, readOnly = false, offline = false;
 const loaded = new Set();
 try { const p = JSON.parse(localStorage.getItem("rp-print") || "null"); if (p) Object.assign(S.pr, p); } catch(_){}
@@ -357,6 +391,8 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const trunc = (s, n) => { s = String(s||""); return s.length > n ? s.slice(0, n-1) + "…" : s; };
 const validColor = c => /^#[0-9a-fA-F]{6}$/.test(c||"") ? c : "#8a939c";
 function lum(hex){ const h = validColor(hex).slice(1); const [r,g,b] = [0,2,4].map(i => parseInt(h.substr(i,2),16)/255).map(v => v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4)); return .2126*r+.7152*g+.0722*b; }
+const isDark = hex => lum(hex) < .15;   // dunkle Kabel bekommen im Dunkel-Modus einen hellen Rand
+const haloAttr = (color, w) => isDark(color) ? `class="cab-o dk" stroke-width="${w+3}"` : `class="cab-o" stroke-width="${w+2}"`;
 const inkOn = hex => lum(hex) > .38 ? "#141b22" : "#ffffff";
 /* Beschriftungen: Breite messen (gleiche Schrift wie im SVG), kleiner setzen oder umbrechen statt abschneiden */
 const _cx = document.createElement("canvas").getContext("2d");
@@ -495,6 +531,18 @@ function lineColor(c){
   return validColor(c.color);
 }
 const orient = (P, oy) => !P.mid ? P : oy > P.y + P.h/2 ? {...P, ay:P.y+P.h, dir:1} : {...P, ay:P.y, dir:-1};
+/* Lange Querkabel zwischen Patchpanel und Switch: eigene Spur dicht am Patchpanel statt einer Kurve durch die Mitte,
+   wo die Nummern der senkrechten Kabel stehen. Gibt null zurück, wenn das Kabel normal als Kurve laufen soll. */
+function laneRoute(a, b, slot){
+  let A = pos(a), B = pos(b);
+  A = orient(A, B.ay); B = orient(B, A.ay);
+  if (isPanel(a) === isPanel(b) || Math.abs(A.ax - B.ax) < 4*G.COL || A.dir === B.dir || Math.abs(A.ay - B.ay) < 40) return null;
+  if (isPanel(b) && !isPanel(a)) [A, B] = [B, A];        // A = Patchpanel-Ende
+  else if (!isPanel(a)) return null;
+  const L = A.ay + A.dir*(12 + 6*slot), r = 7, sx = Math.sign(B.ax - A.ax);
+  const d = `M${A.ax},${A.ay} V${L - A.dir*r} Q${A.ax},${L} ${A.ax + sx*r},${L} H${B.ax - sx*r} Q${B.ax},${L} ${B.ax},${L - B.dir*r} V${B.ay}`;
+  return {d, mx: (A.ax + B.ax)/2, my: L, lane: true};
+}
 function bez(a, b){
   let A = pos(a), B = pos(b);
   A = orient(A, B.ay); B = orient(B, A.ay);
@@ -590,14 +638,19 @@ function rackInner(print){
 
   const nrOn = S.showNr || print;
   // Patchkabel zwischen zwei Ports
-  for (const c of cableList()){
-    if (!(isPort(c.a) && isPort(c.b))) continue;
+  // Lange Querkabel laufen auf Spuren am Patchpanel und liegen hinter den anderen; alle Nummern kommen obenauf
+  const slots = {}, routed = cableList().filter(c => isPort(c.a) && isPort(c.b)).map(c => {
+    const pe = isPanel(c.a) ? c.a : c.b, side = pe.slice(0, 3), k = slots[side] || 0;
+    const R = laneRoute(c.a, c.b, k); if (R) slots[side] = k + 1;
+    return {c, B: R || bez(c.a, c.b)};
+  }).sort((x, y) => (y.B.lane ? 1 : 0) - (x.B.lane ? 1 : 0));
+  const badges = [];
+  for (const {c, B} of routed){
     const color = lineColor(c), dim = focus && focus !== c.id ? " dim" : "", w = !print && focus === c.id ? 4 : 2.6;
-    const B = bez(c.a, c.b);
-    o.push(`<g class="cg${dim}" data-cable="${esc(c.id)}"><path class="cab-o" d="${B.d}" stroke-width="${w+2}"/><path class="cab" d="${B.d}" stroke="${color}" stroke-width="${w}"/>${print ? "" : `<path class="cab-hit" d="${B.d}"/>`}`);
-    if (nrOn) o.push(badge(B.mx, B.my, c.nr, color));
-    o.push(`</g>`);
+    o.push(`<g class="cg${dim}" data-cable="${esc(c.id)}"><path ${haloAttr(color, w)} d="${B.d}"/><path class="cab" d="${B.d}" stroke="${color}" stroke-width="${w}"/>${print ? "" : `<path class="cab-hit" d="${B.d}"/>`}</g>`);
+    if (nrOn) badges.push(`<g class="cg${dim}" data-cable="${esc(c.id)}">${badge(B.mx, B.my, c.nr, color)}</g>`);
   }
+  o.push(...badges);
   // Externe Geräte: Tabelle links und Linien dorthin
   const ext = extLayout();
   o.push(`<text class="xhead" x="6" y="12">Externe Geräte</text>`);
@@ -607,7 +660,7 @@ function rackInner(print){
     const d = `M${e.x},${e.P.ay} V${e.lane} H${e.chx} V${e.row} H${EXT_W}`;
     const h = Math.min(13, e.rh - 2);
     o.push(`<g class="cg${dim}" data-cable="${esc(c.id)}"><title>${esc((c.nr ? c.nr + " · " : "") + (e.name || "Extern") + " ↔ " + portName(e.pid, true))}</title>`);
-    o.push(`<path class="cab-o" d="${d}" stroke-width="${w+2}"/><path class="cab" d="${d}" stroke="${color}" stroke-width="${w}"/>${print ? "" : `<path class="cab-hit" d="${d}"/>`}`);
+    o.push(`<path ${haloAttr(color, w)} d="${d}"/><path class="cab" d="${d}" stroke="${color}" stroke-width="${w}"/>${print ? "" : `<path class="cab-hit" d="${d}"/>`}`);
     o.push(`<rect class="xrow" x="6" y="${e.row-h/2}" width="${EXT_W-6}" height="${h}" rx="2"/><rect x="6" y="${e.row-h/2}" width="4" height="${h}" fill="${color}"/>`);
     o.push(`<text class="xnr" x="19" y="${e.row+.5}">${esc(c.nr ?? "")}</text>`);
     const ic = iconFor(c.icon, e.name);
@@ -634,13 +687,13 @@ function roomBand(o, run, y){
 }
 function badge(x, y, nr, color){
   if (nr == null || nr === "") return "";
-  return `<g class="badge"><circle cx="${x}" cy="${y}" r="6.5" fill="${color}" stroke="var(--halo)" stroke-width=".8"/><text x="${x}" y="${y+.5}" fill="${inkOn(color)}">${esc(nr)}</text></g>`;
+  return `<g class="badge"><circle cx="${x}" cy="${y}" r="6.5" fill="${color}" stroke="var(${isDark(color) ? "--halo-dk" : "--halo"})" stroke-width="${isDark(color) ? 1.2 : .8}"/><text x="${x}" y="${y+.5}" fill="${inkOn(color)}">${esc(nr)}</text></g>`;
 }
 
 /* ---------- Rendering ---------- */
 const $ = s => document.querySelector(s);
 const svg = $("#rack");
-function renderRack(){ svg.innerHTML = rackInner(false); }
+function renderRack(){ svg.innerHTML = rackInner(false); if (drag && drag.on) drawDrag(); }
 
 let pendingTable = false, pendingInsp = false;
 const hasFocusIn = el => el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
@@ -663,12 +716,11 @@ function fillSelects(root, id, busy){
 const busyMap = () => { const b = {}; for (const c of cableList()){ if (c.a) b[c.a] = c.id; if (c.b) b[c.b] = c.id; } return b; };
 function renderTable(){
   const box = $("#cabwrap");
-  $("#cabcount").textContent = Object.keys(S.cables).length ? "(" + Object.keys(S.cables).length + ")" : "";
-  if ($("#cablist").hidden) return;
+  const nc = Object.keys(S.cables).length; document.querySelectorAll(".cabcount").forEach(e => e.textContent = nc ? "(" + nc + ")" : "");
+  if (!$("#dlgCab").open) return;
   if (hasFocusIn(box)) { pendingTable = true; return; }
   pendingTable = false;
   const list = cableList();
-  $("#cabcount").textContent = list.length ? "(" + list.length + ")" : "";
   if (!list.length){ box.innerHTML = `<p class="empty">${loaded.has("cables") || offline ? "Noch keine Kabel erfasst. Drücke K und klicke nacheinander auf zwei Ports, oder lege hier ein Kabel an." : "Kabelliste wird geladen …"}</p>`; return; }
   const dis = readOnly ? " disabled" : "";
   const rows = list.map(c => {
@@ -693,17 +745,18 @@ $("#types").innerHTML = TYPES.map(t => `<option value="${t}">`).join("");
 let popPending = false, popAt = null;
 function openPop(id, x, y){
   if (!S.cables[id]) return;
-  S.selCable = id; popAt = {x, y}; pop.dataset.id = id; pop.hidden = false; popPending = false;
+  S.selCable = id; S.sel = null; popAt = x == null ? null : {x, y}; pop.dataset.id = id; pop.hidden = false; popPending = false;
   renderPop(true); render();
 }
 function closePop(){ if (pop.hidden) return; pop.hidden = true; delete pop.dataset.id; S.selCable = null; render(); }
-function placePop(){
-  const w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
-  let x = popAt ? popAt.x + 14 : (vw - w)/2, y = popAt ? popAt.y + 14 : 80;
-  if (x + w > vw - 8) x = Math.max(8, (popAt ? popAt.x - 14 - w : vw - w - 8));
+function placeAt(el, at){
+  const w = el.offsetWidth, h = el.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let x = at ? at.x + 14 : (vw - w)/2, y = at ? at.y + 14 : 80;
+  if (x + w > vw - 8) x = Math.max(8, (at ? at.l - 14 - w : vw - w - 8));
   if (y + h > vh - 8) y = Math.max(8, vh - h - 8);
-  pop.style.left = x + "px"; pop.style.top = y + "px";
+  el.style.left = x + "px"; el.style.top = y + "px";
 }
+function placePop(){ placeAt(pop, popAt && {...popAt, l: popAt.l ?? popAt.x}); }
 function renderPop(force){
   if (pop.hidden) return;
   const id = pop.dataset.id, c = S.cables[id];
@@ -722,29 +775,37 @@ function renderPop(force){
   fillSelects(pop, id, busyMap());
   placePop();
 }
-const portScreen = pid => { const g = svg.querySelector(`[data-port="${pid}"]`); if (!g) return null; const r = g.getBoundingClientRect(); return {x: r.right, y: r.bottom}; };
-function openPopAtPort(id, pid){ const p = pid && portScreen(pid); openPop(id, p ? p.x : null, p ? p.y : null); if (!p) popAt = null; placePop(); }
+const portScreen = pid => { const g = svg.querySelector(`[data-port="${pid}"]`); if (!g) return null; const r = g.getBoundingClientRect(); return {x: r.right, y: r.bottom, l: r.left}; };
+function openPopAtPort(id, pid){ const p = pid && portScreen(pid); openPop(id, p ? p.x : null, p ? p.y : null); if (p) popAt = p; placePop(); }
 document.addEventListener("pointerdown", e => {
   if (pop.hidden || pop.contains(e.target)) return;
   if (e.target.closest && (e.target.closest("[data-cable]") || e.target.closest("#cabwrap"))) return;   // Klick auf ein anderes Kabel wechselt
   closePop();
 }, true);
-window.addEventListener("resize", () => { if (!pop.hidden) placePop(); });
+const placeAll = () => { if (!pop.hidden) placePop(); placeInsp(); };
+window.addEventListener("resize", placeAll);
+document.addEventListener("scroll", placeAll, true);
+/* Port-Fenster schließt bei Klick daneben (Ports, Kopfleiste und Kabel-Popup ausgenommen) */
+document.addEventListener("pointerdown", e => {
+  if (insp.hidden || insp.contains(e.target)) return;
+  if (e.target.closest && e.target.closest("[data-port], .actions, #modebar, #cabpop, dialog")) return;
+  S.sel = null; render();
+}, true);
 
+function placeInsp(){ const box = $("#insp"); if (!box.hidden && S.sel) placeAt(box, portScreen(S.sel)); }
 function renderInsp(){
   const box = $("#insp");
-  if (hasFocusIn(box)) { pendingInsp = true; return; }
+  const id = S.drawing ? null : S.sel;
+  if (!id){ box.hidden = true; delete box.dataset.id; pendingInsp = false; return; }
+  if (box.dataset.id === id && hasFocusIn(box)) { pendingInsp = true; placeInsp(); return; }
   pendingInsp = false;
-  const id = S.sel;
-  if (!id){
-    box.innerHTML = `<h2>Port</h2><p class="hint">Klicke im Rack auf einen Port oder wähle ihn mit den Pfeiltasten, um Raum, A-Nummer, Gerät und Symbol einzutragen.</p>${readOnly ? `<p class="ro-note">Du kannst diesen Plan nur ansehen.</p>` : ""}`;
-    return;
-  }
+  box.hidden = false; box.dataset.id = id;
   const p = S.ports[id] || {}; const sw = isSw(id); const dis = readOnly ? " disabled" : "";
   const roomOpts = `<option value="">– kein Raum –</option>` + roomList().map(([rid,r]) => `<option value="${esc(rid)}">${esc(r.name)}</option>`).join("");
   const cl = cablesAt(id);
   const ic = iconFor(p.icon, p.device);
-  box.innerHTML = `<h2>Port</h2><div class="title">${esc(portName(id, true))}</div>
+  box.innerHTML = `<div class="cphead"><b>${esc(portName(id, true))}</b><button class="ghost x" data-act="pclose" title="Schließen (Esc)" aria-label="Schließen">×</button></div>
+    ${readOnly ? `<p class="ro-note">Du kannst diesen Plan nur ansehen.</p>` : ""}
     ${sw ? "" : `<label class="field"><span>Raum</span><select id="pRoom"${dis}>${roomOpts}</select></label>
     <div class="field"><span>A-Nummer (Beschriftung der Dose im Raum)</span><input id="pAnr" value="${esc(p.anr)}" placeholder="z. B. 1L" aria-label="A-Nummer"${dis}>
       <div class="chips">${["1L","1R","2L","2R","3L","3R"].map(v => `<button data-anr="${v}"${p.anr === v ? ' class="on"' : ""}${dis}>${v}</button>`).join("")}</div>
@@ -757,11 +818,13 @@ function renderInsp(){
     ${readOnly || cl.length ? "" : `<div class="row"><button id="pDraw" class="primary">Kabel von hier ziehen <kbd>K</kbd></button></div>
     <div class="row"><input id="pExt" placeholder="Externes Gerät, z. B. Fritzbox"><button id="pExtBtn">Extern <kbd>X</kbd></button></div>`}`;
   const r = box.querySelector("#pRoom"); if (r) r.value = p.room && S.rooms[p.room] ? p.room : "";
+  placeInsp();
 }
 
 const roomList = () => Object.entries(S.rooms).sort((a,b) => (a[1].order??999)-(b[1].order??999) || String(a[1].name).localeCompare(String(b[1].name)));
 function renderRooms(){
   const box = $("#rooms");
+  const nr = Object.keys(S.rooms).length; document.querySelectorAll(".roomcount").forEach(e => e.textContent = nr ? `(${nr})` : "");
   if (hasFocusIn(box)) return;
   const l = roomList(); const dis = readOnly ? " disabled" : "";
   box.innerHTML = l.length ? l.map(([id,r]) => `<div class="r" data-id="${esc(id)}"><input type="color" data-f="color" value="${validColor(r.color)}" aria-label="Farbe"${dis}><input data-f="name" value="${esc(r.name)}" aria-label="Raumname"${dis}><input data-f="short" value="${esc(r.short)}" placeholder="Kürzel" title="Kurzname für die Beschriftungsstreifen (leer = Raumname)" aria-label="Kürzel für Beschriftung"${dis}><button class="ghost danger" data-act="rdel"${dis}>Löschen</button></div>`).join("") : `<p class="empty">Noch keine Räume. Räume färben die Ports im Patchpanel ein.</p>`;
@@ -772,11 +835,14 @@ function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(() => 
 /* Gewähltes Modell aus settings/rack übernehmen (auch wenn ein anderes Fenster es geändert hat) */
 function syncModel(){
   const want = (S.settings.rack || {}).switch || DEFAULT_MODEL;
-  const sel = $("#swSel");
-  const opts = Object.entries(MODELS).map(([id, m]) => `<option value="${esc(id)}">${esc(m.name || id)}</option>`).join("") + (MODELS[want] ? "" : `<option value="${esc(want)}">${esc(want)} (fehlt in switches.json)</option>`);
-  if (sel.dataset.opts !== opts){ sel.innerHTML = opts; sel.dataset.opts = opts; }
-  sel.value = want; sel.disabled = readOnly;
+  const box = $("#swList"), dis = readOnly ? " disabled" : "";
+  const ports = m => (m.groups || []).map(g => g.count + (g.kind ? " " + g.kind : "")).join(" + ");
+  const opts = Object.entries(MODELS).map(([id, m]) => `<label><input type="radio" name="sw" value="${esc(id)}"${dis}><span>${esc(m.name || id)}</span><small>${esc(ports(m))}</small></label>`).join("") +
+    (MODELS[want] ? "" : `<label><input type="radio" name="sw" value="${esc(want)}" disabled><span>${esc(want)} (fehlt in switches.json)</span><small></small></label>`);
+  if (box.dataset.opts !== opts){ box.innerHTML = opts; box.dataset.opts = opts; }
+  box.querySelectorAll("input").forEach(i => { i.checked = i.value === want; });
   if (want !== MODEL_ID || !GEO.length){ MODEL_ID = want; applyModel(); if (S.sel && !isPort(S.sel)) S.sel = null; }
+  $("#btnSw").textContent = M.name;
 }
 /* Kabel an Ports, die das gewählte Modell nicht hat (bleiben gespeichert und tauchen beim alten Modell wieder auf) */
 function renderWarn(){
@@ -787,10 +853,12 @@ function renderWarn(){
     bad.map(c => `Nr. ${c.nr ?? "?"} (${[c.a, c.b].filter(e => e && e.startsWith("sw-")).map(e => e.slice(3).replace(/-/g, "/")).join(", ")})`).join(", ") + ". Beim vorherigen Modell sind sie wieder da.");
   const w = $("#warnbar"); w.hidden = !msgs.length; w.innerHTML = msgs.map(esc).join("<br>");
 }
-$("#swSel").addEventListener("change", e => {
+$("#swList").addEventListener("change", e => {
   const v = e.target.value, cur = {...(S.settings.rack || {}), switch: v};
   S.settings.rack = cur; render(); write(() => col("settings").doc("rack").set(cur));
 });
+$("#btnSw").addEventListener("click", () => { $("#dlgSw").showModal(); const c = $("#swList input:checked"); c && c.focus(); });
+$("#dlgSw").addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === $("#dlgSw")) $("#dlgSw").close(); });
 function renderMode(){
   const m = $("#modebar");
   $("#btnDraw").classList.toggle("on", S.drawing); $("#btnDraw").setAttribute("aria-pressed", S.drawing);
@@ -802,7 +870,13 @@ function renderMode(){
 }
 
 /* ---------- Status & Speichern ---------- */
-function setStatus(kind, text){ const s = $("#status"); s.className = "status " + (kind||""); s.textContent = text; }
+/* Status nur zeigen, wenn es etwas zu sagen gibt: „ok“ verschwindet nach 2 s, Warnungen nach 5 s, Fehler bleiben */
+let statusT = 0;
+function setStatus(kind, text){
+  const s = $("#status"); clearTimeout(statusT);
+  s.className = "status " + (kind||""); s.textContent = text || ""; s.hidden = !text;
+  if (text && (kind === "ok" || kind === "warn")) statusT = setTimeout(() => { s.hidden = true; }, kind === "ok" ? 2000 : 5000);
+}
 let saving = 0;
 async function write(fn){
   if (readOnly) return;
@@ -862,7 +936,7 @@ function popover(anchor, el){
   anchor.closest(".pop-anchor").appendChild(el);
   const close = () => { el.remove(); document.removeEventListener("pointerdown", outside, true); document.removeEventListener("keydown", onKey, true); };
   const outside = ev => { if (!el.contains(ev.target) && !anchor.contains(ev.target)) close(); };
-  const onKey = ev => { if (ev.key === "Escape"){ ev.stopPropagation(); close(); anchor.focus(); } };
+  const onKey = ev => { if (ev.key === "Escape"){ ev.stopPropagation(); ev.preventDefault(); close(); anchor.focus(); } };
   document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", onKey, true);
   return close;
 }
@@ -907,11 +981,62 @@ function selectCable(id, ev){
   openPop(id, ev ? ev.clientX : null, ev ? ev.clientY : null);
 }
 svg.addEventListener("click", e => {
+  if (Date.now() - dragEnded < 400) return;   // Klick, der ein Ziehen beendet hat
   const pg = e.target.closest("[data-port]"); const cg = e.target.closest("[data-cable]");
   if (pg){ pickPort(pg.dataset.port); return; }
   if (cg){ selectCable(cg.dataset.cable, e); return; }
   if (S.selCable){ closePop(); }
 });
+/* Kabel per Ziehen: von einem freien Port auf einen anderen freien Port. Ein kurzer Klick bleibt ein Klick. */
+let drag = null, dragEnded = 0;
+const dropOk = t => t && isPort(t) && drag && t !== drag.from && !occupant(t);
+function drawDrag(){
+  const A = pos(drag.from); let d;
+  if (dropOk(drag.over)) d = bez(drag.from, drag.over).d;
+  else {
+    const m = svg.getScreenCTM(); if (!m) return;
+    const P = new DOMPoint(drag.cx, drag.cy).matrixTransform(m.inverse());
+    const k = Math.max(20, Math.min(90, Math.abs(P.y - A.ay) * .45));
+    d = `M${A.ax},${A.ay} C${A.ax},${A.ay + A.dir*k} ${P.x},${P.y} ${P.x},${P.y}`;
+  }
+  let l = svg.querySelector(".dragline");
+  if (!l){ l = document.createElementNS("http://www.w3.org/2000/svg", "path"); l.setAttribute("class", "dragline"); svg.appendChild(l); }
+  l.setAttribute("d", d); l.classList.toggle("ok", dropOk(drag.over));
+  svg.querySelectorAll(".from, .sel").forEach(g => g.classList.remove("from", "sel"));
+  const f = svg.querySelector(`[data-port="${drag.from}"]`); f && f.classList.add("from");
+  if (dropOk(drag.over)){ const t = svg.querySelector(`[data-port="${drag.over}"]`); t && t.classList.add("sel"); }
+}
+function endDrag(drop){
+  const d = drag; drag = null; document.body.classList.remove("dragging");
+  if (!d || !d.on) return;
+  dragEnded = Date.now();
+  if (drop && d.over && d.over !== d.from && isPort(d.over)){
+    const nid = addCable(d.from, d.over);   // meldet selbst, wenn das Ziel schon belegt ist
+    if (nid){ S.sel = null; render(); setTimeout(() => openPopAtPort(nid, d.over), 30); return; }
+  }
+  renderRack();
+}
+svg.addEventListener("pointerdown", e => {
+  if (readOnly || e.button !== 0 || S.drawing) return;
+  const pg = e.target.closest("[data-port]"); if (!pg || occupant(pg.dataset.port)) return;
+  drag = {from: pg.dataset.port, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, on: false, over: null};
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.cx = e.clientX; drag.cy = e.clientY;
+  if (!drag.on){
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.on = true; document.body.classList.add("dragging");
+    if (S.sel || S.selCable){ S.sel = null; if (!pop.hidden) closePop(); renderInsp(); }
+  }
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const pg = el && el.closest && el.closest("#rack [data-port]");
+  drag.over = pg ? pg.dataset.port : null;
+  drawDrag();
+});
+window.addEventListener("pointerup", () => endDrag(true));
+window.addEventListener("pointercancel", () => endDrag(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && drag && drag.on){ e.stopImmediatePropagation(); endDrag(false); } }, true);
 const toggleDraw = () => { if (readOnly) return; S.drawing = !S.drawing; if (S.drawing && S.sel) portFree(S.sel); S.drawFrom = S.drawing && S.sel && !occupant(S.sel) ? S.sel : null; render(); };
 const toggleNr = () => { S.showNr = !S.showNr; try{ localStorage.setItem("rp-nr", S.showNr ? "1" : "0"); }catch(_){} render(); };
 const toggleColor = () => { S.colorMode = S.colorMode === "room" ? "cable" : "room"; try{ localStorage.setItem("rp-color", S.colorMode); }catch(_){} render(); };
@@ -919,12 +1044,32 @@ $("#btnDraw").addEventListener("click", toggleDraw);
 $("#btnNr").addEventListener("click", toggleNr);
 $("#btnColor").addEventListener("click", toggleColor);
 $("#btnKeys").addEventListener("click", () => $("#keys").showModal());
+const THEMES = [["auto","automatisch"],["light","hell"],["dark","dunkel"]];
+const THEME_ICO = {   // Material Design Icons (Apache 2.0): theme-light-dark, white-balance-sunny, weather-night
+  auto: "M7.5,2C5.71,3.15 4.5,5.18 4.5,7.5C4.5,9.82 5.71,11.85 7.53,13C4.46,13 2,10.54 2,7.5A5.5,5.5 0 0,1 7.5,2M19.07,3.5L20.5,4.93L4.93,20.5L3.5,19.07L19.07,3.5M12.89,5.93L11.41,5L9.97,6L10.39,4.3L9,3.24L10.75,3.12L11.33,1.47L12,3.1L13.73,3.13L12.38,4.26L12.89,5.93M9.59,9.54L8.43,8.81L7.31,9.59L7.65,8.27L6.56,7.44L7.92,7.35L8.37,6.06L8.88,7.33L10.24,7.36L9.19,8.23L9.59,9.54M19,13.5A5.5,5.5 0 0,1 13.5,19C12.28,19 11.15,18.6 10.24,17.93L17.93,10.24C18.6,11.15 19,12.28 19,13.5M14.6,20.08L17.37,18.93L17.13,22.28L14.6,20.08M18.93,17.38L20.08,14.61L22.28,17.15L18.93,17.38M20.08,12.42L18.94,9.64L22.28,9.88L20.08,12.42M9.63,18.93L12.4,20.08L9.87,22.27L9.63,18.93Z",
+  light: "M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z",
+  dark: "M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95Z"};
+function showTheme(){
+  const t = document.documentElement.dataset.theme || "auto", n = THEMES.find(x => x[0] === t)[1];
+  const b = $("#btnTheme"); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${THEME_ICO[t]}"/></svg>`;
+  b.title = `Farbschema: ${n} (T wechselt)`; b.setAttribute("aria-label", `Farbschema: ${n}`);
+}
+function cycleTheme(){
+  const cur = document.documentElement.dataset.theme || "auto";
+  const next = THEMES[(THEMES.findIndex(x => x[0] === cur) + 1) % THEMES.length][0];
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try{ if (next === "auto") localStorage.removeItem("rp-theme"); else localStorage.setItem("rp-theme", next); }catch(_){}
+  showTheme();
+}
+$("#btnTheme").addEventListener("click", cycleTheme);
+showTheme();
 $("#modebar").addEventListener("click", e => { if (e.target.id === "mCancel"){ S.drawing = false; S.drawFrom = null; render(); } });
 function newCable(){
   if (readOnly) return;
   const id = addCable(S.sel || "", "");
   if (!id) return;
   const from = S.sel;
+  if ($("#dlgCab").open){ S.selCable = null; renderTable(); focusLater(`#cabwrap tr[data-id="${id}"] select[data-f="${from ? "b" : "a"}"]`); return; }
   setTimeout(() => { openPopAtPort(id, from); focusLater(`#cabpop select[data-f="${from ? "b" : "a"}"]`); }, 30);
 }
 $("#btnAdd").addEventListener("click", newCable);
@@ -946,6 +1091,7 @@ function moveSel(key){
 let delArmed = 0;
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector("dialog[open]")) return;   // Esc schließt das Fenster selbst
   const t = e.target, typing = t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable);
   const pv = !$("#printview").hidden || !$("#labelview").hidden;
   if (e.key === "Escape"){
@@ -956,7 +1102,7 @@ document.addEventListener("keydown", e => {
     if (S.sel || S.selCable){ S.sel = null; S.selCable = null; render(); }
     return;
   }
-  if (typing || pv || $("#keys").open) return;
+  if (typing || pv) return;
   const k = e.key;
   if (k.startsWith("Arrow")){ e.preventDefault(); moveSel(k); return; }
   if (k === "Enter"){ if (!S.sel) return; e.preventDefault(); if (S.drawing) pickPort(S.sel); else focusLater("#pDev"); return; }
@@ -966,7 +1112,7 @@ document.addEventListener("keydown", e => {
     else { delArmed = Date.now(); setStatus("warn", "Nochmal Entf zum Löschen"); }
     return;
   }
-  const map = {k:toggleDraw, n:newCable, l:toggleList, r:addRoom, f:toggleColor, z:toggleNr, d:openPrint, b:openLabels, "?":() => $("#keys").showModal(),
+  const map = {k:toggleDraw, n:newCable, l:toggleList, r:toggleRooms, f:toggleColor, z:toggleNr, t:cycleTheme, d:openPrint, b:openLabels, "?":() => $("#keys").showModal(),
     x:() => { if (S.sel && !readOnly) focusLater("#pExt"); }};
   const fn = map[k.toLowerCase()];
   if (fn){ e.preventDefault(); fn(); }
@@ -1002,16 +1148,16 @@ cab.addEventListener("focusout", () => setTimeout(() => { if (pendingTable && !h
 pop.addEventListener("focusout", () => setTimeout(() => { if (popPending && !hasFocusIn(pop)) renderPop(); }, 0));
 cab.addEventListener("mouseover", e => { const tr = e.target.closest("tr[data-id]"); const v = tr ? tr.dataset.id : null; if (v !== S.hover){ S.hover = v; renderRack(); } });
 cab.addEventListener("mouseleave", () => { if (S.hover){ S.hover = null; renderRack(); } });
-cab.addEventListener("dblclick", e => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest("input,select,button")) openPop(tr.dataset.id, e.clientX, e.clientY); });
-function toggleList(){
-  const l = $("#cablist"), open = l.hidden; l.hidden = !open;
-  $("#btnList").firstChild.textContent = open ? "Kabelliste ausblenden " : "Kabelliste zeigen ";
-  $("#btnList").setAttribute("aria-expanded", open); $("#cabhint").hidden = open;
-  try { localStorage.setItem("rp-list", open ? "1" : "0"); } catch(_){}
-  renderTable();
-}
+/* Kabelliste und Räume als eigene Fenster */
+function toggleList(){ const d = $("#dlgCab"); if (d.open) d.close(); else { d.showModal(); renderTable(); } }
+function toggleRooms(){ const d = $("#dlgRooms"); if (d.open) d.close(); else { d.showModal(); renderRooms(); } }
 $("#btnList").addEventListener("click", toggleList);
-try { if (localStorage.getItem("rp-list") === "1") setTimeout(toggleList, 0); } catch(_){}
+$("#btnRooms").addEventListener("click", toggleRooms);
+for (const d of [$("#dlgCab"), $("#dlgRooms")]){
+  d.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === d) d.close(); });   // × oder Klick auf den Hintergrund
+}
+$("#dlgCab").addEventListener("close", () => { if (S.hover){ S.hover = null; renderRack(); } });
+
 
 // Inspektor
 const insp = $("#insp");
@@ -1024,6 +1170,7 @@ insp.addEventListener("change", e => {
 insp.addEventListener("focusout", () => setTimeout(() => { if (pendingInsp && !hasFocusIn(insp)) renderInsp(); }, 0));
 insp.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !S.sel) return;
+  if (b.dataset.act === "pclose"){ S.sel = null; render(); return; }
   if (b.id === "pDraw"){ if (!portFree(S.sel)) return; S.drawing = true; S.drawFrom = S.sel; render(); }
   else if (b.id === "pExtBtn"){ const v = insp.querySelector("#pExt").value.trim(); if (v) addCable(S.sel, "ext:" + v); else insp.querySelector("#pExt").focus(); }
   else if (b.dataset.anr){ setPort(S.sel, "anr", b.dataset.anr); }
@@ -1081,6 +1228,34 @@ function posterLayout(){
   }
   return {ov, A, Rw, Wp, Hp, hh, fh, top, Hc, s, rackW, ox, cols, colW};
 }
+/* Raum, Dose und Gerät eines Kabels: vom Patchpanel-Ende, sonst vom externen Gerät bzw. Switch-Port */
+function cabInfo(r){
+  const pe = [r.a, r.b].find(e => e && isPanel(e)), xe = [r.a, r.b].find(e => e && e.startsWith("ext:")), se = [r.a, r.b].find(e => e && isSw(e));
+  if (pe){ const p = S.ports[pe] || {}; return {room: roomName(pe), anr: p.anr || "", dev: p.device || ""}; }
+  const xn = xe ? xe.slice(4) : "", sd = se ? (S.ports[se]||{}).device || "" : "";
+  return {room: "", anr: "", dev: [xn, sd && !xn.toLowerCase().includes(sd.toLowerCase()) && !sd.toLowerCase().includes(xn.toLowerCase()) ? sd : ""].filter(Boolean).join(" · ")};
+}
+/* Nur die Kabelliste: A4 hochkant, eine Zeile pro Kabel, über mehrere Seiten */
+function listPages(){
+  const list = cableList(), date = new Date().toLocaleDateString("de-DE");
+  // Zellen brechen um; Seiten nach geschätzter Zeilenhöhe füllen (8 pt ≈ 1,55 mm pro Zeichen, 3,4 mm pro Zeile)
+  const COLS = [17, 17, 30, 11, 35, 16, 12, 45];
+  const lines = (r, f) => Math.max(1, ...[shortName(r.a), shortName(r.b), f.room, f.anr, f.dev, r.type, r.length, r.note].map((t, i) => Math.ceil(String(t || "").length * 1.55 / (COLS[i] - 2)) || 1));
+  const pages = [[]]; let used = 0; const BUDGET = 297 - 22 - 10 - 7 - 6 - 8;   // 8 mm Reserve, falls die Schätzung zu knapp ist
+  for (const r of list){ const h = 1.2 + 3.6 * lines(r, cabInfo(r)); if (used + h > BUDGET && pages[pages.length-1].length){ pages.push([]); used = 0; } pages[pages.length-1].push(r); used += h; }
+  const n = pages.length;
+  const sh = id => esc(id && id.startsWith("ext:") ? "extern" : shortName(id));
+  const head = `<colgroup><col style="width:8mm"><col style="width:6mm"><col style="width:17mm"><col style="width:17mm"><col style="width:30mm"><col style="width:11mm"><col style="width:35mm"><col style="width:16mm"><col style="width:12mm"><col></colgroup><thead><tr><th>Nr.</th><th></th><th>Von</th><th>Nach</th><th>Raum</th><th>Dose</th><th>Gerät</th><th>Typ</th><th>Länge</th><th>Notiz</th></tr></thead>`;
+  let o = "";
+  for (let i = 0; i < n; i++){
+    const rows = pages[i].map(r => { const f = cabInfo(r);
+      return `<tr><td class="n">${esc(r.nr ?? "")}</td><td class="c"><span class="cd" style="background:${validColor(r.color)}"></span></td><td>${sh(r.a)}</td><td>${sh(r.b)}</td><td>${esc(f.room)}</td><td>${esc(f.anr)}</td><td>${esc(f.dev)}</td><td>${esc(r.type)}</td><td>${esc(r.length)}</td><td>${esc(r.note)}</td></tr>`; }).join("");
+    o += `<div class="page lst"><div class="ph"><b>Kabelliste</b><span>${esc(M.name)} · ${list.length} Kabel</span><span>Stand ${date}</span></div>
+      <table>${head}<tbody>${rows || `<tr><td colspan="10">Keine Kabel</td></tr>`}</tbody></table>
+      <div class="pf"><span>PO/PU = Patchpanel oben/unten · Dose = A-Nummer im Raum</span><span>Seite ${i+1} von ${n}</span></div></div>`;
+  }
+  return o;
+}
 function posterHtml(L){
   const date = new Date().toLocaleDateString("de-DE");
   const o = [];
@@ -1089,10 +1264,7 @@ function posterHtml(L){
   for (const c of L.cols){
     o.push(`<table style="left:${c.x}mm;top:${L.top}mm;width:${L.colW}mm"><colgroup><col style="width:6mm"><col style="width:4mm"><col style="width:13mm"><col style="width:13mm"><col style="width:44mm"><col style="width:12mm"></colgroup><thead><tr><th>Nr.</th><th></th><th>Von</th><th>Nach</th><th>Raum · Dose · Gerät</th><th>Länge</th></tr></thead><tbody>${c.rows.map(r => {
       const sh = id => esc(id && id.startsWith("ext:") ? "extern" : shortName(id));
-      const pe = [r.a, r.b].find(e => e && isPanel(e)), xe = [r.a, r.b].find(e => e && e.startsWith("ext:")), se = [r.a, r.b].find(e => e && isSw(e));
-      const xn = xe ? xe.slice(4) : "", sd = se ? (S.ports[se]||{}).device || "" : "";
-      const info = pe ? [roomName(pe), (S.ports[pe]||{}).anr, (S.ports[pe]||{}).device] : [xn, sd && !xn.toLowerCase().includes(sd.toLowerCase()) && !sd.toLowerCase().includes(xn.toLowerCase()) ? sd : ""];
-      const txt = [...info, r.type].filter(Boolean).join(" · ");
+      const f = cabInfo(r), txt = [f.room, f.anr, f.dev, r.type].filter(Boolean).join(" · ");
       return `<tr><td class="n">${esc(r.nr ?? "")}</td><td><span class="cd" style="background:${validColor(r.color)}"></span></td><td>${sh(r.a)}</td><td>${sh(r.b)}</td><td title="${esc(txt)}">${esc(txt)}</td><td>${esc(r.length)}</td></tr>`;
     }).join("")}</tbody></table>`);
   }
@@ -1122,16 +1294,25 @@ function fitSheets(){
   const z = Math.min(1, (box.clientWidth - 4) / sh.scrollWidth);
   sh.style.zoom = z > 0 ? z : 1;
 }
-function renderPrint(){ $("#sheets").innerHTML = printPages(); fitSheets(); }
+const NOTE_POSTER = $("#pvNote").textContent;
+function renderPrint(){
+  const rack = S.pr.rack !== false;
+  $("#sheets").innerHTML = rack ? printPages() : S.pr.table ? listPages() : `<p class="empty">Nichts ausgewählt: Rack oder Kabelliste anhaken.</p>`;
+  $("#pvOv").disabled = $("#pvHf").disabled = !rack;
+  $("#pvNote").textContent = rack ? NOTE_POSTER : "Nur die Kabelliste, A4 hochkant. Im Druckdialog Skalierung 100 % und Ränder „Keine“ wählen.";
+  setPage(rack);
+  fitSheets();
+}
 function savePr(){ try{ localStorage.setItem("rp-print", JSON.stringify(S.pr)); }catch(_){} renderPrint(); }
 function openPrint(){
   closeLabels();
-  $("#pvOv").value = S.pr.ov; $("#pvHf").checked = !!S.pr.hf; $("#pvTbl").checked = !!S.pr.table;
+  $("#pvOv").value = S.pr.ov; $("#pvHf").checked = !!S.pr.hf; $("#pvTbl").checked = !!S.pr.table; $("#pvRack").checked = S.pr.rack !== false;
   $("#printview").hidden = false; renderPrint();
 }
 $("#pvOv").addEventListener("change", e => { S.pr.ov = Math.max(10, Math.min(80, parseInt(e.target.value,10) || 20)); e.target.value = S.pr.ov; savePr(); });
 $("#pvHf").addEventListener("change", e => { S.pr.hf = e.target.checked; savePr(); });
 $("#pvTbl").addEventListener("change", e => { S.pr.table = e.target.checked; savePr(); });
+$("#pvRack").addEventListener("change", e => { S.pr.rack = e.target.checked; savePr(); });
 window.addEventListener("resize", () => { if (!$("#printview").hidden) fitSheets(); });
 $("#btnPrint").addEventListener("click", openPrint);
 $("#btnClosePrint").addEventListener("click", () => { $("#printview").hidden = true; });
@@ -1363,7 +1544,7 @@ async function loadModels(){
 applyModel();
 render();
 setStatus("", "Lädt …");
-loadModels().then(reload).then(ok => { if (ok) setStatus("ok", "Daten geladen"); });
+loadModels().then(reload).then(ok => { if (ok) setStatus("ok", ""); });
 /* Lebenszeichen; hat sich die Datei geändert (anderes Fenster, Editor), neu laden */
 async function ping(){
   try {
@@ -1375,11 +1556,6 @@ setInterval(ping, 20000);
 window.addEventListener("focus", ping);
 window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye"); } catch(_){} });
 window.addEventListener("pageshow", e => { if (e.persisted) api("POST", "/api/ping").catch(() => {}); });
-$("#btnQuit").addEventListener("click", async () => {
-  try { await api("POST", "/api/quit"); } catch(_){}
-  setStatus("warn", "Dienst beendet – Fenster kann geschlossen werden");
-  document.querySelectorAll("button,input,select").forEach(el => { if (el.id !== "btnKeys") el.disabled = true; });
-});
 })();
 </script>
 </body>
